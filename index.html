@@ -2608,7 +2608,7 @@ html.pvw #bgmb,html.pvw #bgmw,body.pj #bgmb,body.pj #bgmw{display:none!important
 </style>
 <script>
 /* 背景音樂：BGM.id 填 YouTube 影片編號（網址 watch?v= 後面那一串）。沒填就不顯示按鈕；網址加 ?bgm=編號 可以先試 */
-const BGM={id:'',title:'星野源〈Pop Virus〉'};
+const BGM={id:'wDy_dyxFIDs',title:'星野源〈Pop Virus〉'};
 (function(){let id=BGM.id;try{const q=new URLSearchParams(location.search).get('bgm');if(q&&/^[\w-]{11}$/.test(q))id=q;}catch(e){}
  if(!id)return;const b=document.createElement('button');b.id='bgmb';b.title='背景音樂：'+BGM.title;b.setAttribute('aria-label','播放背景音樂');b.textContent='♪';document.body.appendChild(b);
  let w=null;

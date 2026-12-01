@@ -389,7 +389,7 @@
 - **背景音樂（2026-12-01，使用者：「我想要播放星野源的 Pop Virus」，整本書都要、播完自動重播）**：檔案最後一段 `BGM={id, title}`＋左上角 🔒 下面的 ♪ 按鈕 `#bgmb`。
   **不放音樂檔**（公開網站，等於散布有版權的歌），改嵌入 YouTube 官方影片（`youtube-nocookie.com/embed/<id>?autoplay=1&loop=1&playlist=<id>`）；依 YouTube 規定播放器要看得到，所以是左上角的小視窗 `#bgmw`（160×90，⤢ 放大成 288×162、✕ 關掉）。
   瀏覽器不准一打開就有聲自動播，要按 ♪ 才開始；書是同一頁換內容，翻頁音樂不會斷。`BGM.id` 空的就不顯示按鈕；網址加 `?bgm=<11 碼編號>` 可以先試。預覽模式、卡帶投影時藏起來。
-  **雲端環境連不到 YouTube，Claude 查不到官方影片的編號，`BGM.id` 等使用者貼網址再填**；唱片公司若關掉嵌入，小視窗裡會顯示無法播放。驗證 scratchpad `bgm/t.js`（沒編號不出現、按了出現播放器、翻頁還在、關掉消失；電腦、手機零錯誤）。`sw.js` `hkr-v47`。
+  **雲端環境連不到 YouTube，Claude 查不到官方影片的編號，`BGM.id` 等使用者貼網址再填**（2026-12-01 已填 `wDy_dyxFIDs`，使用者給的網址，`hkr-v48`）；唱片公司若關掉嵌入，小視窗裡會顯示無法播放。驗證 scratchpad `bgm/t.js`（沒編號不出現、按了出現播放器、翻頁還在、關掉消失；電腦、手機零錯誤）。`sw.js` `hkr-v47`。
 ## GitHub Pages 發布
 - Settings → Pages → Deploy from a branch → 選分支 / `(root)`。
 - 網址：`https://jerry940080.github.io/2025-osaka-kanazawa-miokokoen-nagano-tokyo/`
