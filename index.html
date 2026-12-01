@@ -2591,4 +2591,36 @@ let was=false;try{was=localStorage.getItem('hkr-priv')==='1';}catch(e){}
 if(was&&!MOCK&&!/embedpreview/.test(location.search))loadFB().catch(()=>{});
 draw();
 </script>
+<style>
+/* 2026-12-01 背景音樂：嵌入 YouTube 官方影片（不放音樂檔），整本書都在、翻頁不會斷、播完重播 */
+#bgmb{position:fixed;left:8px;top:44px;z-index:45;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,250,242,.86);color:#3a2f26;font-size:16px;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer;backdrop-filter:blur(3px)}
+#bgmb.on{background:#c8452e;color:#fff;animation:bgmp 1.6s ease-in-out infinite}
+@keyframes bgmp{50%{box-shadow:0 0 0 6px rgba(200,69,46,.18)}}
+#bgmw{position:fixed;left:8px;top:84px;z-index:45;background:rgba(30,26,22,.92);border-radius:10px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.45);color:#f3ede2;font:12px system-ui,sans-serif}
+#bgmw .h{display:flex;align-items:center;gap:6px;padding:2px 4px 4px}
+#bgmw .h span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bgmw .h button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:6px;width:24px;height:22px;cursor:pointer;font-size:12px}
+#bgmw iframe{display:block;border:0;border-radius:6px;width:160px;height:90px;transition:width .25s,height .25s}
+#bgmw.big iframe{width:288px;height:162px}
+#bgmw .h span{max-width:96px}#bgmw.big .h span{max-width:224px}
+html.pvw #bgmb,html.pvw #bgmw,body.pj #bgmb,body.pj #bgmw{display:none!important}
+@media (prefers-reduced-motion:reduce){#bgmb.on{animation:none}}
+</style>
+<script>
+/* 背景音樂：BGM.id 填 YouTube 影片編號（網址 watch?v= 後面那一串）。沒填就不顯示按鈕；網址加 ?bgm=編號 可以先試 */
+const BGM={id:'',title:'星野源〈Pop Virus〉'};
+(function(){let id=BGM.id;try{const q=new URLSearchParams(location.search).get('bgm');if(q&&/^[\w-]{11}$/.test(q))id=q;}catch(e){}
+ if(!id)return;const b=document.createElement('button');b.id='bgmb';b.title='背景音樂：'+BGM.title;b.setAttribute('aria-label','播放背景音樂');b.textContent='♪';document.body.appendChild(b);
+ let w=null;
+ b.addEventListener('click',e=>{e.stopPropagation();
+  if(w){w.remove();w=null;b.classList.remove('on');b.setAttribute('aria-label','播放背景音樂');return;}
+  w=document.createElement('div');w.id='bgmw';
+  w.innerHTML=`<div class="h"><span>♪ ${BGM.title}</span><button class="z" title="放大／縮小">⤢</button><button class="x" title="關掉音樂">✕</button></div>`+
+   `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&loop=1&playlist=${id}&playsinline=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; picture-in-picture" title="${BGM.title}"></iframe>`;
+  document.body.appendChild(w);b.classList.add('on');b.setAttribute('aria-label','關掉背景音樂');
+  w.addEventListener('click',ev=>ev.stopPropagation());
+  w.querySelector('.z').onclick=()=>w.classList.toggle('big');
+  w.querySelector('.x').onclick=()=>b.click();});
+})();
+</script>
 </body></html>

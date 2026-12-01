@@ -386,6 +386,10 @@
   **跨頁版改成混搭（同日，使用者看過 A 左地圖＋右相簿／B 大地圖＋下排照片／C 左地圖＋右日記三種樣張後選「C 的右頁換成 A 的相簿」）**：`deSpread()`＝左半頁是單頁版地圖（`deDraw(…,{noNote:1})`，不放便條紙）、右半頁是 `deAlbum()`「這一天的照片」（拍立得格子＋那天的一句話＋郵戳）。樣張 A／B／C 留著，網址 `?desv=A|B|C` 可以看（`deDiary`、`DEHERO` 只給 C 用）；樣張截圖 scratchpad `de/tpl-A.jpg`…、正式版 `de/final.jpg`。`sw.js` `hkr-v46`。
   舊的 `DAYROUTE`／`.qpg` 樣式留著沒用。驗證 scratchpad `de/t.js`（8 天 × 電腦／手機截圖，`de/sheet-d.jpg`、`sheet-m.jpg`）、`de/full.js`（整本零錯誤、沒有溢出、沒有 404）。`sw.js` `hkr-v44`。
 
+- **背景音樂（2026-12-01，使用者：「我想要播放星野源的 Pop Virus」，整本書都要、播完自動重播）**：檔案最後一段 `BGM={id, title}`＋左上角 🔒 下面的 ♪ 按鈕 `#bgmb`。
+  **不放音樂檔**（公開網站，等於散布有版權的歌），改嵌入 YouTube 官方影片（`youtube-nocookie.com/embed/<id>?autoplay=1&loop=1&playlist=<id>`）；依 YouTube 規定播放器要看得到，所以是左上角的小視窗 `#bgmw`（160×90，⤢ 放大成 288×162、✕ 關掉）。
+  瀏覽器不准一打開就有聲自動播，要按 ♪ 才開始；書是同一頁換內容，翻頁音樂不會斷。`BGM.id` 空的就不顯示按鈕；網址加 `?bgm=<11 碼編號>` 可以先試。預覽模式、卡帶投影時藏起來。
+  **雲端環境連不到 YouTube，Claude 查不到官方影片的編號，`BGM.id` 等使用者貼網址再填**；唱片公司若關掉嵌入，小視窗裡會顯示無法播放。驗證 scratchpad `bgm/t.js`（沒編號不出現、按了出現播放器、翻頁還在、關掉消失；電腦、手機零錯誤）。`sw.js` `hkr-v47`。
 ## GitHub Pages 發布
 - Settings → Pages → Deploy from a branch → 選分支 / `(root)`。
 - 網址：`https://jerry940080.github.io/2025-osaka-kanazawa-miokokoen-nagano-tokyo/`
