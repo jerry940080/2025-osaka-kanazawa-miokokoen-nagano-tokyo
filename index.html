@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* 2026-12-11 預設是長卷版；?book=1、trip-tools 預覽（embedpreview）、bpmock 用原本的書本版 */try{if(!/[?&](book|embedpreview|bpmock)=/.test(location.search))document.documentElement.classList.add('story');}catch(e){}</script>
 <title>北陸・信州・東京　九日</title>
 <meta name="theme-color" content="#1c1a19"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1496,7 +1497,7 @@ function deSpread(d,W,H,q,date,c){let v='';try{v=(new URLSearchParams(location.s
  if(v==='C')return half(deDraw(d,W/2,H,false,q,date,c,{noNote:1,v:'C'}),deDiary(d,W/2,H,q,date,c));
  /* 正式版（2026-11-20 使用者選：C 的左頁＋A 的相簿） */
  return half(deDraw(d,W/2,H,false,q,date,c,{noNote:1,v:'C'}),deAlbum(d,W/2,H,q,date,c,false));}
-const qd=(c,d,date,q)=>({c,cls:'qe',h:()=>{const f=!!(P['q'+d]&&P['q'+d].full)&&!MOB;return f?deSpread(d,W*2,H,q,date,c):deDraw(d,W,H,false,q,date,c);}});
+const qd=(c,d,date,q)=>({c,cls:'qe',qa:[d,date,q],h:()=>{const f=!!(P['q'+d]&&P['q'+d].full)&&!MOB;return f?deSpread(d,W*2,H,q,date,c):deDraw(d,W,H,false,q,date,c);}});
 Object.assign(P,{
  // 第一章 大阪
  op1:opg('ch1','第一章','大阪','CHAPTER 01 · DAY 1','新今宮的夜','橫幅照片・新今宮的街道','第一天只有半天：降落、換票、吃飯、入住。'),
@@ -1947,7 +1948,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('#base .bpc');if(
 // trip-tools 拖到「🗑 刪除」的公開項目（bookpages/_trash）：Claude 從網站刪檔之前，先從相簿與排過的頁拿掉
 function bpTrash(){const T=new Set(((BPG._trash||{}).items||[]).map(x=>x.replace(/^pub:/,'')));if(!T.size)return;Object.values(MEDIA).forEach(a=>{for(let i=a.length-1;i>=0;i--)if(T.has(a[i][0]))a.splice(i,1);});
   Object.keys(GPPUB).forEach(k=>{GPPUB[k]=GPPUB[k].filter(x=>!T.has(x));});Object.keys(PUBALL).forEach(x=>{if(T.has(x))delete PUBALL[x];});}
-window.bpSet=G=>{G=G||{};if(window.PREVD){const d=window.PREVD;G={...G,[d.k]:{...(G[d.k]||{}),...d.doc}};}BPG=G;window.BPG=BPG;bpTrash();try{spApply();}catch(e){console.error(e);}try{cpApply();}catch(e){console.error(e);}try{if(typeof show==='function'&&$('#base').children.length){show();}}catch(e){}};
+window.bpSet=G=>{G=G||{};if(window.PREVD){const d=window.PREVD;G={...G,[d.k]:{...(G[d.k]||{}),...d.doc}};}BPG=G;window.BPG=BPG;bpTrash();try{spApply();}catch(e){console.error(e);}try{cpApply();}catch(e){console.error(e);}try{if(typeof show==='function'&&$('#base').children.length){show();}}catch(e){}if(window.storyRefresh)window.storyRefresh();};
 // 公開訪客：用 Firestore REST 讀一次（規則還沒更新或沒網路就照原本）
 fetch(`https://firestore.googleapis.com/v1/projects/trip-tools-21847/databases/(default)/documents/trips/${BPTRIP}/bookpages?pageSize=300`).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.documents||window.BPLIVE)return;const G={};
   const fv=v=>v==null?null:'stringValue' in v?v.stringValue:'integerValue' in v?+v.integerValue:'doubleValue' in v?v.doubleValue:'booleanValue' in v?v.booleanValue:'arrayValue' in v?(v.arrayValue.values||[]).map(fv):'mapValue' in v?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([a,b])=>[a,fv(b)])):null;
@@ -2564,7 +2565,7 @@ function fill(ph,m,k,play){const il=ph.querySelector('.ills');if(il)il.remove();
   if(m.kind!=='video'){if(m.focus){ph.style.backgroundSize='cover';ph.style.backgroundPosition=`${m.focus.x}% ${m.focus.y}%`;}else ph.classList.add('ctn');}
   urlOf(m,m.kind==='video'?'p':'f').then(u=>{if(!ph.isConnected)return;ph.style.backgroundImage=`url(${u})`;
     if(m.kind==='video'&&play&&!(navigator.connection&&navigator.connection.saveData))urlOf(m,'f').then(vu=>{if(!ph.isConnected||ph.querySelector('video'))return;const v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.className='autov';v.src=vu;ph.prepend(v);v.play().catch(()=>{});}).catch(()=>{});}).catch(()=>{});}
-function refresh(){window.PVM=PM;window.PVALL=ALL;draw();if(typeof UNITS==='function')decorate();if(window.gpRefresh)window.gpRefresh();}
+function refresh(){window.PVM=PM;window.PVALL=ALL;window.PVN=PN;if(window.storyRefresh)window.storyRefresh();draw();if(typeof UNITS==='function')decorate();if(window.gpRefresh)window.gpRefresh();}
 window.pvUrl=(m,w)=>urlOf(m,w);
 
 // 換頁後重新裝飾（原本的 after() 之後）
@@ -2623,4 +2624,231 @@ const BGM={id:'wDy_dyxFIDs',title:'星野源〈Pop Virus〉'};
   w.querySelector('.x').onclick=()=>b.click();});
 })();
 </script>
+<style>
+/* ===== 2026-12-11 長卷版（使用者從三個樣張選 A）：照片在左邊一路往下捲，右邊固定一欄寫現在這一站；手機文字跟在照片下面。網址加 ?book=1 看原本的書本版 ===== */
+html.story,html.story body{height:auto;overflow:visible}
+html.story body{background:var(--sbg,#f6f1e7);color:var(--sink,#2f2a25);font:17px/1.8 var(--hand);overflow-x:clip;transition:background-color .6s,color .6s}
+html.story #stage,html.story #nb,html.story #nbpnl,html.story #bmp,html.story .bm,html.story #intro{display:none!important}
+#story{--gut:max(4vw,16px)}
+#story h1,#story h2,#story h3{font-family:var(--serif);line-height:1.15;margin:0}
+.sv0{position:relative;height:min(92svh,920px);min-height:520px;background:#1c1a19 center/cover no-repeat;display:flex;align-items:flex-end;color:#fff}
+.sv0::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.7))}
+.sv0>div{position:relative;z-index:1;padding:0 var(--gut) clamp(28px,6vh,64px)}
+.sv0 small{font:13px var(--mono);letter-spacing:.2em;opacity:.85}
+.sv0 h1{font-size:clamp(40px,7vw,84px);font-weight:900;margin:10px 0 8px}
+.sv0 p{margin:0;font-size:19px;opacity:.92}
+.sv0 .go{display:inline-flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.sv0 .go a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.55);border-radius:99px;padding:4px 12px;font:500 14px var(--sans)}
+.sv0 .go a:hover{background:rgba(255,255,255,.18)}
+.chb{position:relative;min-height:min(78svh,760px);display:flex;align-items:flex-end;background:var(--cb) center/cover no-repeat;color:#fff;margin-top:40px}
+.chb::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 88%,transparent) 0,color-mix(in srgb,var(--cc) 55%,transparent) 45%,transparent 75%)}
+.chb>div{position:relative;z-index:1;max-width:640px;padding:48px var(--gut)}
+.chb small{font:13px var(--mono);letter-spacing:.18em;opacity:.85}
+.chb h2{font-size:clamp(36px,5.5vw,64px);font-weight:900;margin:10px 0}
+.chb .sub{font:500 16px var(--sans);opacity:.9}
+.chb p{font-size:20px;margin:18px 0 0;line-height:1.7}
+.cg{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start}
+.cm{padding:28px 0 40px var(--gut)}
+.ca{position:sticky;top:0;height:100svh;overflow:auto;padding:28px 28px 28px 30px;border-left:1px solid var(--srule);display:flex;flex-direction:column;gap:18px}
+.ss{margin-bottom:64px;scroll-margin-top:12px}
+.hero{position:relative;border-radius:6px;overflow:hidden;background:#111;cursor:zoom-in}
+.hero>img,.hero>video{display:block;width:100%;max-height:82svh;object-fit:cover}
+.hero.tall{background:#111 var(--hb) center/cover}
+.hero.tall::before{content:"";position:absolute;inset:0;backdrop-filter:blur(24px) brightness(.55);-webkit-backdrop-filter:blur(24px) brightness(.55)}
+.hero.tall>img,.hero.tall>video{position:relative;height:82svh;width:auto;max-width:100%;margin:0 auto;object-fit:contain}
+.hero .ov{display:none}
+.lock{position:absolute;left:8px;top:8px;z-index:2;font-size:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:1px 7px;pointer-events:none}
+.vmark{position:absolute;right:8px;bottom:8px;z-index:2;font-size:12px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:1px 8px;pointer-events:none}
+.jr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.jr>.it{position:relative;flex-grow:var(--a);flex-basis:calc(var(--a)*200px);aspect-ratio:var(--a);border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--sink) 10%,transparent);cursor:zoom-in}
+.jr::after{content:"";flex-grow:9999}
+.it>img,.it>video{display:block;width:100%;height:100%;object-fit:cover}
+.more{margin-top:10px;border:1px solid var(--srule);background:transparent;color:var(--sink);border-radius:99px;padding:6px 16px;font:500 14px var(--sans);cursor:pointer}
+.txc{padding:6px 0}
+.txc .m{font:500 13px var(--mono);color:var(--sacc);letter-spacing:.04em}
+.txc h2{font-size:30px;margin:6px 0 12px}
+.txc p{margin:0 0 12px}
+.txc .one{font-size:20px;color:var(--sacc);border-top:1px solid var(--srule);padding-top:10px;margin-top:4px}
+.txc .nts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.txc .nts button{border:0;border-radius:99px;background:#7a5a3a;color:#fff;font:500 13px var(--sans);padding:4px 12px;cursor:pointer}
+.tkb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:22px 26px;border:2px solid var(--sink);border-radius:10px;margin-bottom:10px;background:color-mix(in srgb,var(--sbg) 80%,#fff)}
+.tkb b{display:block;font:900 clamp(24px,3vw,36px) var(--serif)}.tkb .r{text-align:right}
+.tkb i{font-style:normal;font-size:26px;color:var(--sacc)}
+.tkb small{display:block;font:12px var(--mono);color:var(--ssub)}
+.tkb .ln{grid-column:1/-1;font:500 14px var(--sans);color:var(--ssub);border-top:1px dashed var(--srule);padding-top:8px}
+.qm{position:relative;display:flex;justify-content:center;border-radius:8px;overflow:hidden}
+.qcard{font-size:24px;line-height:1.6;padding:28px 30px;background:var(--sink);color:var(--sbg);border-radius:8px;margin-top:10px}
+.qcard small{display:block;font:500 13px var(--sans);opacity:.75;margin-bottom:6px}
+.rmapw{background:color-mix(in srgb,var(--sink) 6%,transparent);border-radius:8px;padding:14px}
+.rmapw svg{display:block;width:100%;height:auto}
+.rmapw .rchips{zoom:.62;margin-top:8px}
+.pd small{display:block;font:500 13px var(--sans);color:var(--ssub)}.pd b{font:700 26px var(--serif)}
+.pdays{display:flex;flex-wrap:wrap;gap:5px}
+.pdays a{font:500 12px var(--mono);text-decoration:none;color:var(--ssub);border:1px solid var(--srule);border-radius:6px;padding:2px 7px}
+.pdays a.on{background:var(--sink);color:var(--sbg);border-color:var(--sink)}
+.pst{list-style:none;margin:0;padding:0;position:relative}
+.pst::before{content:"";position:absolute;left:7px;top:12px;bottom:12px;border-left:3px dotted var(--srule)}
+.pst li{position:relative;padding:3px 0 3px 28px;font-size:15px;line-height:1.5;color:var(--ssub);cursor:pointer}
+.pst li::before{content:"";position:absolute;left:1px;top:7px;width:15px;height:15px;border-radius:50%;background:var(--sbg);border:3px solid var(--srule);box-sizing:border-box}
+.pst li.done::before{border-color:var(--sacc)}.pst li.on{color:var(--sink);font-weight:700}.pst li.on::before{background:var(--sacc);border-color:var(--sacc)}
+.pst b{font:500 12px var(--mono);margin-right:6px}
+.pnow{flex:1}
+.txm{display:none}
+.sbar{display:none}
+.sfoot{padding:40px var(--gut) 80px;text-align:center;color:var(--ssub);font:14px var(--sans)}
+.sfoot a{color:inherit;margin:0 8px}
+#sdp{position:fixed;z-index:46;inset:auto 0 0 0;max-height:75svh;overflow:auto;background:var(--sbg);color:var(--sink);border-radius:14px 14px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.3);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#sdp h3{font-size:18px;margin:4px 0 10px}#sdp .x{float:right;border:0;background:transparent;font-size:20px;color:inherit}
+#sdp a{display:flex;gap:10px;padding:9px 6px;border-bottom:1px solid var(--srule);text-decoration:none;color:inherit;font:500 15px var(--sans)}
+#sdp a b{font:500 13px var(--mono);color:var(--sacc);min-width:3.2em}
+@media(max-width:860px){
+ .cg{display:block}.ca{display:none}.cm{padding:0 0 30px}
+ .ss{margin-bottom:40px}
+ .hero{border-radius:0}.hero>img,.hero>video{max-height:72svh}.hero.tall>img,.hero.tall>video{height:72svh}
+ .hero .ov{display:block;position:absolute;left:0;right:0;bottom:0;z-index:2;padding:46px 16px 12px;background:linear-gradient(transparent,rgba(0,0,0,.68));color:#fff;pointer-events:none}
+ .hero .ov span{font:500 12px var(--mono);opacity:.85}.hero .ov h2{font-size:25px}
+ .hero.hasov+.txm h2{display:none}
+ .txm{display:block;padding:12px 16px 2px}
+ .jr{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px;gap:6px;margin-top:6px;scrollbar-width:none}
+ .jr>.it{flex:0 0 auto;height:200px;width:auto;aspect-ratio:var(--a);scroll-snap-align:start}
+ .jr::after{display:none}
+ .more{margin-left:16px}
+ .tkb,.rmapw,.qcard{margin-left:16px;margin-right:16px}
+ .tkb{padding:16px}.qm{margin:0 16px}
+ .chb{min-height:64svh;margin-top:20px}.chb::after{background:linear-gradient(transparent 20%,color-mix(in srgb,var(--cc) 90%,transparent) 75%)}
+ .sbar{display:flex;position:sticky;top:0;z-index:40;align-items:center;gap:10px;padding:8px 12px 8px 92px;min-height:48px;background:color-mix(in srgb,var(--sbg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--srule);font:500 14px var(--sans)}
+ .sbar b{font:700 16px var(--serif);white-space:nowrap}.sbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ssub)}
+ .sbar button{margin-left:auto;border:1px solid var(--srule);background:transparent;color:inherit;border-radius:8px;padding:4px 10px;font:500 14px var(--sans)}
+ html.story #pvbtn{top:10px}html.story #bgmb{left:52px;top:7px}html.story #bgmw{top:52px}
+}
+@media(min-width:861px){#sdp{display:none!important}}
+</style>
+<script>
+/* ===== 長卷版的程式：每一頁（SEQ）變成一段；照片照書本／trip-tools 的設定，私人的登入後才有 ===== */
+(function(){
+if(!document.documentElement.classList.contains('story'))return;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DD={1:'2/22（六）',2:'2/23（日）',3:'2/24（一）',4:'2/25（二）',5:'2/26（三）',6:'2/27（四）',7:'2/28（五）',8:'3/1（六）',9:'3/2（日）'};
+const DPL={1:'大阪',2:'金澤',3:'白川鄉',4:'妙高',5:'赤倉',6:'渋溫泉',7:'新宿',8:'淺草',9:'成田'};
+const SKIP=new Set(['cover','back','none','toc','endp']);
+const pal=c=>MAP[c]?colOf(MAP[c]):['#f6f1e7','#2f2a25','#a0522d',false];
+const CHOF=c=>CH.find(x=>x.c===c)||CH[0];
+const isPv=it=>String(it[0]).startsWith('pv:');
+const pvm=it=>(window.PVALL||{})[String(it[0]).slice(3)];
+const arOf=it=>{if(isPv(it)){const m=pvm(it);if(m&&m.w&&m.h)return m.w/m.h;}const o=it[3];if(it[2]==='v')return o==='v'?9/16:16/9;return o==='v'?3/4:o==='p'?2.6:4/3;};
+const tpl=document.createElement('template');
+function info(k){const p=P[k];let h='';try{h=typeof p.h==='function'?p.h():p.h;h=mtTitle(k,h)||h;}catch(e){h='';}
+  tpl.innerHTML=h;const d=tpl.content,T=s=>[...d.querySelectorAll(s)].map(e=>e.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const svg=d.querySelector('svg.rmap'),chips=d.querySelector('.rchips');
+  return {meta:T('.meta')[0]||T('.k')[0]||'',paras:T('.txt'),one:T('.one'),q:T('.q')[0]||'',tk:{a:T('.tk-r b')[0],b:T('.tk-r b')[1],ar:T('.tk-r small')[0],br:T('.tk-r small')[1],line:T('.tk-l')[0],date:T('.tk-h span')[0]},
+    ids:[...new Set([...h.matchAll(/IMG_(\d{4}[a-z]?)\.(?:webp|jpg|mp4)/g)].map(m=>m[1]))],route:svg?svg.outerHTML+(chips?chips.outerHTML:''):''};}
+const SPK=()=>new Set(Object.keys(SPSLOT));
+function explicit(k){const c=BPG[k]||{};
+  if(Array.isArray(c.items))return {fix:1,L:bpItems(k)};
+  if(GPOF[k])return {fix:1,L:gpItems(k)};
+  if(SPK().has(k)){let L=k==='cass'?TAPES.flatMap(t=>t.items):(SPSLOT[k].s||[]).flatMap(s=>{try{return spRes(k,s[0])||[];}catch(e){return [];}});
+    if(k==='s_snowbye')L=L.concat(SBSTOP.map(s=>PUBALL[s[2]]).filter(Boolean));return {fix:0,L};}
+  return null;}
+let SECS=[],STL={},SIG='',ACT=null;
+function collect(){const used=new Set(),ex={};
+  SEQ.forEach(k=>{if(!P[k]||SKIP.has(k)||/^q\d$/.test(k))return;const e=explicit(k);if(e){ex[k]=e;e.L=e.L.filter(Boolean).filter(it=>!used.has(it[0])&&used.add(it[0]));}});
+  let day=0;const out=[];
+  SEQ.forEach(k=>{if(!P[k]||SKIP.has(k))return;Object.keys(DAYSTART).forEach(d=>{if(DAYSTART[d]===k)day=+d;});
+    const p=P[k],c=p.c||'ch0';
+    if(/^q\d$/.test(k)){out.push({k,kind:'q',c,day:+k.slice(1),qa:p.qa||[]});return;}
+    const I=info(k);let L=[];
+    if(ex[k])L=ex[k].L.slice();
+    if(!ex[k]||!ex[k].fix){const more=[...(MEDIA[k]||GAL[k]||[]),...I.ids.map(id=>PUBALL[id]).filter(Boolean)];
+      more.forEach(it=>{if(it&&!used.has(it[0])){used.add(it[0]);L.push(it);}});
+      ((window.PVM||{})[k]||[]).forEach(m=>{const id='pv:'+m.id;if(!used.has(id)){used.add(id);L.push([id,m.note||'',m.kind==='video'?'v':'i',m.h>m.w?'v':'h']);}});}
+    const kind=/^op\d$/.test(k)?'op':/^t\d$/.test(k)?'tk':k==='route'?'route':'st';
+    out.push({k,kind,c,day:/^op\d$/.test(k)?0:day,I,L,t:titleOf(k),tm:(I.meta.match(/\d{1,2}:\d{2}/)||[''])[0]});});
+  return out;}
+const src=it=>{const id=String(it[0]);if(id.startsWith('pv:'))return it[2]==='v'?'':'';return it[2]==='v'?`vid/IMG_${id}.mp4`:`img/IMG_${id}.webp`;};
+const pos=it=>it[2]==='v'?`vid/IMG_${it[0]}.jpg`:`img/IMG_${it[0]}.webp`;
+function mediaEl(it,cls,eager){const id=String(it[0]);
+  if(isPv(it)){const pid=esc(id.slice(3));return it[2]==='v'?`<video class="${cls}" data-pv="${pid}" muted loop playsinline preload="none"></video><span class="lock">🔒</span>`:`<img class="${cls}" data-pv="${pid}" alt="${esc(it[1])}"><span class="lock">🔒</span>`;}
+  return it[2]==='v'?`<video class="${cls}" data-v="${esc(src(it))}" poster="${esc(pos(it))}" muted loop playsinline preload="none"></video><span class="vmark">▶</span>`:`<img class="${cls}" src="${esc(src(it))}" alt="${esc(it[1])}"${eager?'':' loading="lazy"'}>`;}
+function txt(s,h){const I=s.I||{},nts=((window.PVN||{})[s.k]||[]);
+  const mt=String(I.meta||'').replace(/([^\s·])(DAY\s*\d)/,'$1 · $2');return `<div class="m">${esc([s.day&&s.kind!=='op'&&!/DAY\s*\d/i.test(mt)?'DAY '+s.day:'',mt].filter(Boolean).join(' · '))}</div>${h?`<h2>${esc(s.t)}</h2>`:''}${(I.paras||[]).map(p=>`<p>${esc(p)}</p>`).join('')}${(I.one||[]).map(p=>`<p class="one">${esc(p)}</p>`).join('')}${nts.length?`<div class="nts">${nts.map(n=>`<button type="button" data-nk="${esc(s.k)}" data-nid="${esc(n.id)}">🔒 ${esc(n.title||'私人的一段')}</button>`).join('')}</div>`:''}`;}
+function secHTML(s){const L=s.L||[];STL[s.k]=L.map(it=>[it[0],it[1],it[2],it[3]]);
+  if(s.kind==='q'){const [d,date,q]=s.qa;return `<section class="ss qs" id="s-${s.k}" data-k="${s.k}"><div class="qm" data-d="${d}"></div><div class="qcard"><small>Day ${d}・${esc(date||DD[d])}・這一天的一句話</small>${esc(q||'')}</div></section>`;}
+  let top='';
+  if(s.kind==='tk'){const t=s.I.tk;top=`<div class="tkb"><div><small>${esc(t.ar||'')}</small><b>${esc(t.a||'')}</b></div><i>→</i><div class="r"><small>${esc(t.br||'')}</small><b>${esc(t.b||'')}</b></div><div class="ln">${esc(t.date||'')}　${esc(t.line||'')}</div></div>`;}
+  if(s.kind==='route')top=`<div class="rmapw">${s.I.route}</div>`;
+  let body='';
+  if(L.length){const [h,...r]=L,a=arOf(h),tall=a<1;const cap=24,rs=r.slice(0,cap);
+    body=`<div class="hero ${tall?'tall':''} hasov" data-i="0" style="${tall&&!isPv(h)?`--hb:url(${esc(pos(h))})`:''}">${mediaEl(h,'',1)}<div class="ov"><span>${esc(s.tm||(s.day?'DAY '+s.day:''))}</span><h2>${esc(s.t)}</h2></div></div>`+
+      `<div class="txm txc">${txt(s,0)}</div>`+
+      (rs.length?`<div class="jr">${rs.map((it,i)=>`<div class="it" data-i="${i+1}" style="--a:${arOf(it).toFixed(3)}">${mediaEl(it,'')}</div>`).join('')}</div>`:'')+
+      (r.length>cap?`<button class="more" data-i="${cap+1}">看全部 ${L.length} 項 →</button>`:'');}
+  else body=`<div class="txc nomedia" style="${top?'':'padding-right:var(--gut)'}">${txt(s,1)}</div>`;
+  if(L.length&&top)body=body.replace('<div class="txm txc">','<div class="txm txc">');
+  return `<section class="ss${L.length?'':' nm'}" id="s-${s.k}" data-k="${s.k}">${top}${body}</section>`;}
+function band(s){const C=CHOF(s.c),[bg,ink,acc]=pal(s.c);let f=(s.L||[]).find(it=>!isPv(it)&&it[2]!=='v');
+  if(!f){const i=SECS.indexOf(s);for(const x of SECS.slice(i+1,i+6)){f=(x.L||[]).find(it=>!isPv(it)&&it[2]!=='v'&&it[3]!=='v');if(f)break;}}const img=f?pos(f):'';
+  return `<section class="chb ss" id="s-${s.k}" data-k="${s.k}" style="--cc:${bg==='#f6f1e7'?ink:(pal(s.c)[3]?bg:ink)};--cb:${img?`#333 url(${esc(img)})`:ink}"><div><small>${esc(C.n)}${C.d?'・'+esc(C.d):''}</small><h2>${esc(s.t)}</h2><div class="sub">${esc(C.sub||'')}</div>${s.I.q?`<p>${esc(s.I.q)}</p>`:''}</div></section>`;}
+function build(){const root=document.getElementById('story');STL={};SECS=collect();
+  const groups=[];let g=null;SECS.forEach(s=>{if(s.kind==='op'||!g||(s.c!==g.c&&s.c!=='ch0'&&!(s.kind==='tk'))){g={c:s.c,band:s.kind==='op'?s:null,S:[]};groups.push(g);if(s.kind==='op')return;}g.S.push(s);});
+  const endp=P.endp?info('endp'):{paras:[]};
+  let h=`<div class="sbar"><b id="sbd">序</b><span id="sbt"></span><button type="button" id="sbm">目錄</button></div>
+   <header class="sv0" style="background-image:url(img/IMG_${COVER}.webp)"><div><small>2025 · WINTER · 9 DAYS</small><h1>北陸・信州・東京　九日</h1><p>第一次看見雪的那個冬天・2025.02.22 — 03.02・兩個人</p>
+   <nav class="go">${Object.keys(DD).map(d=>`<a href="#d${d}">Day ${d} ${DPL[d]}</a>`).join('')}</nav></div></header>`;
+  groups.forEach(G=>{if(G.band)h+=band(G.band);if(!G.S.length)return;h+=`<div class="cg" data-c="${G.c}"><div class="cm">${G.S.map(secHTML).join('')}</div><aside class="ca"></aside></div>`;});
+  h+=`<footer class="sfoot">北陸・信州・東京　九日<br><a href="?book=1">翻成書本版</a>·<a href="plan.html">出發前的行程懶人包</a></footer>`;
+  root.innerHTML=h;wire();}
+function panel(s){const C=CHOF(s.c),day=s.day,ds=SECS.filter(x=>x.day===day&&day&&x.kind!=='op'),i=ds.indexOf(s);
+  const head=day?`<div class="pd"><small>${esc(C.n)}・${esc(C.sub||C.t)}</small><b>Day ${day}・${esc(DD[day])}</b></div>`:`<div class="pd"><small>${esc(C.n)}</small><b>${esc(C.t||'')}</b></div>`;
+  const days=`<nav class="pdays">${Object.keys(DD).map(d=>`<a href="#d${d}" class="${+d===day?'on':''}">D${d}</a>`).join('')}</nav>`;
+  const st=ds.length?`<ol class="pst">${ds.map((x,j)=>`<li data-go="${x.k}" class="${j===i?'on':j<i?'done':''}"><b>${esc(x.tm||'')}</b>${esc(x.kind==='q'?'這一天的一句話':x.t)}</li>`).join('')}</ol>`:'';
+  let now='';if(s.kind==='q'){const [d,date,q]=s.qa;now=`<div class="txc"><div class="m">DAY ${d} · 這一天走過</div><h2>這一天的一句話</h2><p class="one" style="border:0;padding:0">${esc(q||'')}</p></div>`;}
+  else if((s.L||[]).length||s.kind==='tk'||s.kind==='route')now=`<div class="txc">${txt(s,1)}</div>`;
+  return head+days+st+`<div class="pnow">${now}</div>`;}
+function activate(k){const s=SECS.find(x=>x.k===k);if(!s)return;ACT=k;const [bg,ink,acc,dark]=pal(s.c),R=document.documentElement.style;
+  R.setProperty('--sbg',bg);R.setProperty('--sink',ink);R.setProperty('--sacc',acc);R.setProperty('--ssub',`color-mix(in srgb,${ink} 62%,${bg})`);R.setProperty('--srule',`color-mix(in srgb,${ink} 16%,${bg})`);
+  const el=document.getElementById('s-'+k),ca=el&&el.closest('.cg')&&el.closest('.cg').querySelector('.ca');if(ca)ca.innerHTML=panel(s);
+  const C=CHOF(s.c);document.getElementById('sbd').textContent=s.day?`Day ${s.day} ${DPL[s.day]}`:C.n;document.getElementById('sbt').textContent=s.kind==='q'?'這一天的一句話':s.t;}
+let IO=null,VO=null,PO=null;
+function wire(){const root=document.getElementById('story');
+  IO&&IO.disconnect();IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)activate(e.target.dataset.k);}),{rootMargin:'-42% 0px -52% 0px'});
+  root.querySelectorAll('.ss').forEach(s=>IO.observe(s));
+  VO&&VO.disconnect();VO=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src&&v.dataset.v)v.src=v.dataset.v;if(!v.src&&v.dataset.pv){loadPv(v,1);return;}if(!(navigator.connection&&navigator.connection.saveData))v.play().catch(()=>{});}else if(!v.paused)v.pause();}),{threshold:.35});
+  root.querySelectorAll('video').forEach(v=>VO.observe(v));
+  PO&&PO.disconnect();PO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){PO.unobserve(e.target);loadPv(e.target,0);}}),{rootMargin:'900px 0px'});
+  root.querySelectorAll('[data-pv]').forEach(x=>PO.observe(x));
+  root.querySelectorAll('.qm').forEach(q=>{const ro=new ResizeObserver(()=>drawQ(q));ro.observe(q.parentElement);});
+  root.querySelectorAll('.cg').forEach(g=>{const f=g.querySelector('.ss');if(f){const ca=g.querySelector('.ca');const s=SECS.find(x=>x.k===f.dataset.k);if(s&&ca)ca.innerHTML=panel(s);}});
+  activate(ACT&&document.getElementById('s-'+ACT)?ACT:(SECS[0]||{}).k);}
+function loadPv(el,full){const m=(window.PVALL||{})[el.dataset.pv];if(!m||!window.pvUrl)return;
+  if(el.tagName==='VIDEO'){if(!el.poster)window.pvUrl(m,'p').then(u=>{el.poster=u;}).catch(()=>{});if(full&&!el._ld){el._ld=1;window.pvUrl(m,'f').then(u=>{el.src=u;el.play().catch(()=>{});}).catch(()=>{});}}
+  else window.pvUrl(m,'f').then(u=>{el.src=u;}).catch(()=>{});}
+function drawQ(q){const w=Math.min(q.parentElement.clientWidth-(innerWidth<=860?32:0),620);if(!(w>120)||q._w===w)return;q._w=w;const s=SECS.find(x=>x.k===q.parentElement.dataset.k);if(!s)return;const [d,date,qt]=s.qa;
+  const hh=Math.round(w*1.28);try{q.innerHTML=`<div class="qin" style="position:relative;width:${w}px;height:${hh}px">${deDraw(d,w,hh,false,qt,date,s.c,{noNote:1})}</div>`;q.style.height=hh+'px';}catch(e){q.innerHTML='';}}
+document.addEventListener('load',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.closest('#story .it'))return;if(im.naturalWidth)im.parentElement.style.setProperty('--a',(im.naturalWidth/im.naturalHeight).toFixed(3));},true);
+document.addEventListener('click',e=>{if(!e.target.closest('#story'))return;
+  const go=e.target.closest('[data-go]');if(go){const el=document.getElementById('s-'+go.dataset.go);if(el)el.scrollIntoView({behavior:'smooth'});return;}
+  const n=e.target.closest('[data-nid]');if(n){const x=((window.PVN||{})[n.dataset.nk]||[]).find(y=>y.id===n.dataset.nid);if(!x)return;
+    document.getElementById('pvnp').textContent='🔒 只有成員看得到・'+titleOf(n.dataset.nk);document.getElementById('pvnt').textContent=x.title||'';document.getElementById('pvnx').textContent=x.text||'';document.getElementById('pvn').hidden=false;return;}
+  if(e.target.closest('#sbm')){openDays();return;}
+  const m=e.target.closest('[data-i]');const sec=e.target.closest('.ss');if(m&&sec&&STL[sec.dataset.k]){e.preventDefault();document.querySelectorAll('#story video').forEach(v=>v.pause());lbOpen(titleOf(sec.dataset.k),0,+m.dataset.i,STL[sec.dataset.k]);}});
+function openDays(){let p=document.getElementById('sdp');if(p){p.remove();return;}p=document.createElement('div');p.id='sdp';
+  p.innerHTML=`<button class="x" type="button" aria-label="關閉">✕</button><h3>目錄</h3>`+SECS.filter(s=>s.kind==='op'||Object.values(DAYSTART).includes(s.k)||s.k==='after'||s.k==='pre').map(s=>{const d=Object.keys(DAYSTART).find(x=>DAYSTART[x]===s.k);return `<a href="#s-${s.k}"><b>${d?'Day '+d:s.kind==='op'?CHOF(s.c).n:''}</b>${esc(d?DD[d]+'　'+DPL[d]:s.t)}</a>`;}).join('');
+  document.body.appendChild(p);p.onclick=e=>{if(e.target.closest('a,.x'))p.remove();};}
+function hashGo(){const h=decodeURIComponent(location.hash||'');let k=null;const m=h.match(/^#d(\d)$/);if(m)k=DAYSTART[m[1]];const g=h.match(/^#pg=(.+)$/);if(g)k=g[1];if(!k)return;
+  const s=SECS.find(x=>x.k===k)||null;let el=document.getElementById('s-'+k);if(!el&&m){const op=SECS.find(x=>x.kind==='op'&&(CHDAYS[x.c]||[])[0]===+m[1]);if(op)el=document.getElementById('s-'+op.k);}
+  if(el)setTimeout(()=>el.scrollIntoView(),30);}
+addEventListener('hashchange',hashGo);
+addEventListener('keydown',e=>{if(document.getElementById('lb').hidden&&['ArrowLeft','ArrowRight','PageUp','PageDown',' ','Home','End'].includes(e.key))e.stopImmediatePropagation();},true);
+function sig(){return SEQ.join(',')+'|'+JSON.stringify(window.BPG||{}).length+'|'+Object.keys(window.PVALL||{}).length+'|'+JSON.stringify(window.PVN||{}).length;}
+let tm=0;window.storyRefresh=()=>{clearTimeout(tm);tm=setTimeout(()=>{const s=sig();if(s===SIG)return;const first=!SIG;SIG=s;
+  const a=ACT&&document.getElementById('s-'+ACT),off=a?a.getBoundingClientRect().top:0;build();
+  if(first)hashGo();else if(ACT){const b=document.getElementById('s-'+ACT);if(b)scrollBy(0,b.getBoundingClientRect().top-off);}},first0()?0:150);};
+const first0=()=>!SIG;
+window.show=function(){window.storyRefresh();};
+const b=document.getElementById('base');if(b)b.innerHTML='';
+const root=document.createElement('div');root.id='story';document.body.prepend(root);
+window.storyRefresh();
+})();
+</script>
+
 </body></html>
