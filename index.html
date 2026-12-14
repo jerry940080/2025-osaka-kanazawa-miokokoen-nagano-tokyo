@@ -2683,6 +2683,23 @@ html.story #stage,html.story #nb,html.story #nbpnl,html.story #bmp,html.story .b
 .tkb small{display:block;font:12px var(--mono);color:var(--ssub)}
 .tkb .ln{grid-column:1/-1;font:500 14px var(--sans);color:var(--ssub);border-top:1px dashed var(--srule);padding-top:8px}
 .qm{position:relative;display:flex;justify-content:center;border-radius:8px;overflow:hidden}
+.osmw{position:absolute;inset:0}.osmm{position:absolute;inset:0;background:#e9e3d6}
+.osmm .leaflet-tile-pane{filter:sepia(.42) saturate(.6) contrast(.94) brightness(1.04)}
+.osmm .leaflet-control-attribution{font:11px var(--sans)}
+.osi{background:none;border:0}
+.osp{position:relative;width:58px;height:58px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35),0 0 0 2px var(--a);cursor:zoom-in;transition:transform .2s}
+.osp:hover{transform:scale(1.12)}
+.osp img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.osp b,.osd b{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;white-space:nowrap;font:700 12px var(--sans);color:#2f2a25;background:rgba(255,253,248,.92);padding:0 6px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.osp small{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:22px;white-space:nowrap;font:500 10px var(--mono);color:#6d655c}
+.osd{position:relative;width:14px;height:14px}.osd i{position:absolute;inset:0;border-radius:50%;background:var(--a);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.osd b{margin-top:2px;font-size:11px}
+.osi.mini .osp{width:16px;height:16px;border-width:2px}.osi.mini .osp img,.osi.mini .osp small,.osi.mini .osp b{display:none}
+.osi.mini{margin-left:-8px!important;margin-top:-8px!important;width:16px!important;height:16px!important}
+.osmpm{position:absolute;right:14px;top:14px;z-index:500;width:92px;height:92px;border-radius:50%;border:3px double var(--sacc);color:var(--sacc);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);background:rgba(255,253,248,.78);pointer-events:none;font:700 15px var(--mono);line-height:1.15;text-align:center}
+.osmpm span{font-size:10px;letter-spacing:.12em}.osmpm i{font:500 10px var(--mono);font-style:normal;opacity:.8}
+.osmz{position:absolute;left:12px;top:86px;z-index:500;border:0;border-radius:99px;background:var(--sink);color:var(--sbg);font:700 13px var(--sans);padding:6px 14px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.osmhint{position:absolute;left:12px;bottom:22px;z-index:500;font:500 12px var(--sans);background:rgba(255,253,248,.88);color:#2f2a25;padding:2px 10px;border-radius:99px;pointer-events:none}
 .qcard{font-size:24px;line-height:1.6;padding:28px 30px;background:var(--sink);color:var(--sbg);border-radius:8px;margin-top:10px}
 .qcard small{display:block;font:500 13px var(--sans);opacity:.75;margin-bottom:6px}
 .rmapw{background:color-mix(in srgb,var(--sink) 6%,transparent);border-radius:8px;padding:14px}
@@ -3068,7 +3085,7 @@ function wire(){const root=document.getElementById('story');
   PO&&PO.disconnect();PO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;PO.unobserve(t);
     if(t.dataset.pv)loadPv(t,0);if(t.dataset.poster)t.poster=t.dataset.poster;if(t.dataset.bg)t.style.backgroundImage=`url(${t.dataset.bg})`;
     if(t.classList.contains('qm')){drawQ(t);const ro=new ResizeObserver(()=>drawQ(t));ro.observe(t.parentElement);}}),{rootMargin:'1000px 0px'});
-  root.querySelectorAll('.qm').forEach(q=>{const w=Math.min(q.parentElement.clientWidth-(innerWidth<=860?32:0),620);if(w>120)q.style.height=Math.round(w*1.28)+'px';});
+  root.querySelectorAll('.qm').forEach(q=>{q.style.height=Math.round(Math.min(innerHeight*(innerWidth<=860?.62:.74),660))+'px';});
   root.querySelectorAll('[data-pv],[data-poster],[data-bg],.qm').forEach(x=>PO.observe(x));
   root.querySelectorAll('.cg').forEach(g=>{const f=g.querySelector('.ss');if(f){const ca=g.querySelector('.ca');const s=SECS.find(x=>x.k===f.dataset.k);if(s&&ca)ca.innerHTML=panel(s);}});
   if(!CSS.supports('animation-timeline','view()')){const DO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.35});root.querySelectorAll('.dayp,.chb').forEach(x=>DO.observe(x));}
@@ -3091,7 +3108,35 @@ function layJr(jr){const W=jr.clientWidth;if(!W)return;const mob=innerWidth<=860
   jr.classList.add('laid');}
 function layAll(){document.querySelectorAll('#story .jr').forEach(layJr);}
 let LT=0;addEventListener('resize',()=>{clearTimeout(LT);LT=setTimeout(layAll,120);});
-function drawQ(q){const w=Math.min(q.parentElement.clientWidth-(innerWidth<=860?32:0),620);if(!(w>120)||q._w===w)return;q._w=w;const s=SECS.find(x=>x.k===q.parentElement.dataset.k);if(!s)return;const [d,date,qt]=s.qa;
+/* ===== 2026-12-14 每天結尾的地圖改用 OpenStreetMap（使用者看過預覽選 A）：Leaflet＋OSM 圖塊，疊上照片貼紙、郵戳；
+   路線在 osm-routes.js（OSRM 事先算好，鐵路是車站連線示意）。讀不到 Leaflet 就退回原本的手繪地圖 drawQOld。只用在長卷版。 ===== */
+let OSMP=null;function osmLoad(){if(OSMP)return OSMP;OSMP=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.appendChild(c);
+  const a=document.createElement('script');a.src='vendor/leaflet/leaflet.js';a.onerror=rej;
+  a.onload=()=>{const b=document.createElement('script');b.src='osm-routes.js';b.onload=()=>res();b.onerror=rej;document.head.appendChild(b);};document.head.appendChild(a);});return OSMP;}
+function drawQ(q){if(q._osm)return;const s=SECS.find(x=>x.k===q.parentElement.dataset.k);if(!s)return;q._osm=1;const [d,date]=s.qa;const D=DAYEND[d]||{};
+  q.innerHTML=`<div class="osmw"><div class="osmm"></div><div class="osmpm"><b>${esc(String(date||DD[d]).replace(/（.*/,''))}</b><span>${esc(D.st||'')}</span><i>2025</i></div><div class="osmhint">${matchMedia('(pointer:coarse)').matches?'兩指縮放・點照片看大圖':'＋／－ 放大・拖拉移動・點照片看大圖'}</div></div>`;
+  osmLoad().then(()=>osmDraw(q,d,s)).catch(()=>{q._osm=0;q.innerHTML='';q._w=0;drawQOld(q);});}
+function osmDraw(q,d,s){const el=q.querySelector('.osmm');if(!el||typeof L==='undefined'||typeof OD==='undefined')throw 0;const acc=pal(s.c)[2];
+  const map=L.map(el,{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false,zoomSnap:.25,zoomControl:true});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  const B=L.latLngBounds([]);(OD.legs[d]||[]).forEach(g=>{if(g.m==='none'||g.m==='air')return;const ll=g.l.map(([x,y])=>[y,x]);ll.forEach(p=>B.extend(p));
+    const st=g.m==='foot'?{color:'#2f7d5b',weight:4,dashArray:'1 7',lineCap:'round'}:g.m==='car'?{color:'#d9772b',weight:5,opacity:.9}:{color:'#3a6fb0',weight:4,dashArray:'10 7'};
+    L.polyline(ll,st).addTo(map).bindTooltip(`${esc(g.f)} → ${esc(g.t)}${g.km?'・約 '+g.km+' 公里':''}`,{sticky:true});});
+  const seen=new Set(),mk=[];(D=>(D?D.a:[]))(DAYEND[d]).forEach(a=>{const key=a[0]+a[2];if(seen.has(key))return;seen.add(key);B.extend([a[2],a[3]]);
+    const has=a[4]&&PUBALL[a[4]];const html=has?`<div class="osp" style="--a:${acc}"><img src="thumb/IMG_${esc(a[4])}.webp" alt=""><b>${esc(a[0])}</b><small>${esc(a[1]||'')}</small></div>`:`<div class="osd" style="--a:${acc}"><i></i><b>${esc(a[0])}</b></div>`;
+    const m=L.marker([a[2],a[3]],{icon:L.divIcon({className:'osi',html,iconSize:has?[58,58]:[14,14],iconAnchor:has?[29,29]:[7,7]}),riseOnHover:true}).addTo(map);
+    if(has)m.on('click',()=>{const pg=a[5],Lg=(galOf(pg)||[]).map(x=>[x[0],x[1],x[2],x[3]]);let i=Lg.findIndex(x=>x[0]===a[4]);if(i<0){Lg.unshift([a[4],a[0],'i','h']);i=0;}document.querySelectorAll('#story video').forEach(v=>v.pause());lbOpen(titleOf(pg)||a[0],0,i,Lg);});
+    mk.push({m,has});});
+  map.fitBounds(B,{padding:[48,48]});
+  /* 貼紙太擠（市區好幾站疊在一起）就先縮成小點，放大後再出現 */
+  const decl=()=>{const shown=[];mk.forEach(o=>{const p=map.latLngToContainerPoint(o.m.getLatLng());const hit=shown.some(s=>Math.hypot(s.x-p.x,s.y-p.y)<(o.has?66:30));const e=o.m.getElement();if(e)e.classList.toggle('mini',hit);if(!hit)shown.push(p);});};
+  map.on('zoomend moveend',decl);decl();setTimeout(()=>map.invalidateSize(),200);
+  /* 市區那幾站離起點很遠時，加一顆「放大市區」：以有照片的站的中位數為中心、15 公里內的站 */
+  const P=(DAYEND[d]?DAYEND[d].a:[]).filter(a=>a[4]);if(P.length>=2){const md=(k)=>P.map(a=>a[k]).sort((x,y)=>x-y)[P.length>>1],c=L.latLng(md(2),md(3));
+    const C=L.latLngBounds((DAYEND[d].a).filter(a=>c.distanceTo([a[2],a[3]])<15000).map(a=>[a[2],a[3]]));
+    if(C.isValid()&&map.getBoundsZoom(C)>map.getZoom()+1.5){let near=false;const bt=document.createElement('button');bt.type='button';bt.className='osmz';bt.textContent='放大市區';
+      bt.onclick=()=>{near=!near;if(near)map.flyToBounds(C,{padding:[60,60],maxZoom:15});else map.flyToBounds(B,{padding:[48,48]});bt.textContent=near?'看整天':'放大市區';};q.querySelector('.osmw').appendChild(bt);}}}
+function drawQOld(q){const w=Math.min(q.parentElement.clientWidth-(innerWidth<=860?32:0),620);if(!(w>120)||q._w===w)return;q._w=w;const s=SECS.find(x=>x.k===q.parentElement.dataset.k);if(!s)return;const [d,date,qt]=s.qa;
   const hh=Math.round(w*1.28);try{q.innerHTML=`<div class="qin" style="position:relative;width:${w}px;height:${hh}px">${deDraw(d,w,hh,false,qt,date,s.c,{noNote:1})}</div>`;q.style.height=hh+'px';}catch(e){q.innerHTML='';}}
 document.addEventListener('load',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.closest('#story .it'))return;if(!im.naturalWidth)return;const it=im.parentElement,a=(im.naturalWidth/im.naturalHeight).toFixed(3);if(Math.abs(a-(+it.dataset.a))>.04){it.dataset.a=a;const jr=it.closest('.jr');clearTimeout(jr._t);jr._t=setTimeout(()=>layJr(jr),60);}},true);
 document.addEventListener('loadedmetadata',e=>{const v=e.target;if(v.tagName!=='VIDEO'||!v.closest('#story .it')||!v.videoWidth)return;const it=v.parentElement,a=(v.videoWidth/v.videoHeight).toFixed(3);if(Math.abs(a-(+it.dataset.a))>.04){it.dataset.a=a;layJr(it.closest('.jr'));}},true);

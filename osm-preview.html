@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>地圖改用 OpenStreetMap 預覽</title><meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* 2026-12-14 預覽頁（不在回憶錄裡、沒有連結過去）：每天一張 OpenStreetMap 街道圖＋OSRM 路線，看換底圖之後的樣子 */
@@ -35,8 +35,8 @@ body.hand .leaflet-tile-pane{filter:sepia(.42) saturate(.6) contrast(.94) bright
 <div id="days"></div>
 <p class="note">底圖 © OpenStreetMap contributors；路線 © OSRM（routing.openstreetmap.de）。這頁是預覽，回憶錄本身還沒換。</p>
 </div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="osm-preview-data.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="osm-routes.js"></script>
 <script>
 {
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

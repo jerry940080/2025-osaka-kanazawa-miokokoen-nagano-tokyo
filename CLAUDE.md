@@ -425,11 +425,23 @@
 
 ### 地圖改用 OpenStreetMap／OSRM 的預覽（2026-12-14，還沒套進回憶錄）
 使用者想看地圖改用 Overpass／OSRM、底圖換成 OpenStreetMap 的樣子。**只做了預覽，回憶錄本身沒換。**
-- `osm-preview.html`＋`osm-preview-data.js`（沒有從回憶錄連過去，`noindex`）：每天一張 Leaflet 1.9.4（unpkg）地圖，底圖 `tile.openstreetmap.org`（右下角有 © OpenStreetMap contributors），可以拖拉、縮放；「手帳色調／原色」切換（手帳色調＝圖塊加 sepia 濾鏡）；點站的圓點跳出那一站的縮圖。
+- `osm-preview.html`＋`osm-preview-data.js`（後來改名 `osm-routes.js`；沒有從回憶錄連過去，`noindex`）：每天一張 Leaflet 1.9.4（unpkg）地圖，底圖 `tile.openstreetmap.org`（右下角有 © OpenStreetMap contributors），可以拖拉、縮放；「手帳色調／原色」切換（手帳色調＝圖塊加 sepia 濾鏡）；點站的圓點跳出那一站的縮圖。
 - 路線：巴士、計程車、接送、步行共 22 段用 OSRM（`routing.openstreetmap.de` 的 routed-car／routed-foot）算好存進 `osm-preview-data.js`，讀者打開時不會連 OSRM；**鐵路用經過的車站連線（示意）**——`overpass-api.de` 這天一直在連線時被切斷（`ws_closed_mid_exchange`），抓不到軌道。
 - 網路：這個工作階段改用使用者的「trip-sites」環境（允許 overpass-api.de、routing.openstreetmap.de），並加了 `tile.openstreetmap.org`。Playwright 要讀圖塊得用 `proxy:{server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'}`（代理的埠號每次不同）。
 - 另有一個 Artifact 樣張（直線 vs OSRM 的前後對照）：https://claude.ai/artifact/TzqQWXt36YaMCSjGYjzWQ3。腳本在 scratchpad `osm/`（`osrm.py` 抓路線、`lp.js` 截圖）。
 - 要正式換時要注意：OSM 官方圖塊伺服器只適合少量使用、一定要標出處；手繪地圖的郵戳、照片貼紙、放大圈等手帳元素要另外疊在 Leaflet 上。
+
+### 每天結尾的地圖改用 OpenStreetMap（2026-12-14，使用者看過預覽選「A：每天結尾改 OSM，照片貼紙疊在上面」）
+**只改長卷版**；書本版（`?book=1`）的 `q1`–`q8` 仍是手繪 `deDraw`。
+- `drawQ(q)`（長卷版的「這一天的一句話」段落，離畫面 1000px 內才畫）改成 `osmLoad()`＋`osmDraw()`：動態載入 `vendor/leaflet/`（Leaflet 1.9.4，放進 repo，不依賴 CDN）與 `osm-routes.js`（原 `osm-preview-data.js` 改名；OSRM 事先算好的路線＋每天的站），
+  底圖 `tile.openstreetmap.org`（加 sepia 濾鏡＝手帳色調，右下角 © OpenStreetMap contributors）。路線：步行綠點線、巴士／計程車／接送橘實線（OSRM 實際道路）、鐵路藍虛線（**車站連線示意，Overpass 還沒接上**）。
+  站＝`DAYEND[d].a`：有照片的是圓形照片貼紙（`thumb/`，點了開那張照片所在頁的燈箱，`galOf(頁)`），沒照片的是小點＋名字；**貼紙擠在一起時縮成小點**（`zoomend` 時重算，彼此 66px 內），放大後再出現。
+  右上角郵戳（日期＋`DAYEND[d].st`＋2025），左下角操作提示。市區那幾站離起點很遠的天（Day 2、4、6、7）多一顆「放大市區」／「看整天」切換（以有照片的站的中位數為中心、15 公里內的站）。
+  電腦不吃滾輪縮放（避免捲頁被地圖吃掉）；手機不能單指拖動，用兩指縮放。地圖高度：電腦 74% 畫面高（最高 660px）、手機 62%。
+- **讀不到 Leaflet 或路線檔時退回手繪地圖**（`drawQOld`＝原本的 `deDraw` 版本）。
+- `osm-preview.html` 留著當預覽頁（也改用 `vendor/leaflet`、`osm-routes.js`）。
+- 驗證 scratchpad `osm/q.js`（真的 OSM 圖塊：電腦、手機地圖、貼紙、縮成小點、點貼紙開燈箱 4 / 6、沒有溢出、零錯誤）、`r10/audit.js`（整本，沒有代理時自動退回手繪地圖，零錯誤）、`st/t3.js`、`net.js`（開頁仍約 1 MB）。`sw.js` `hkr-v52`。
+- 要補的：Overpass 接上後用實際軌道換掉鐵路的示意線（重產 `osm-routes.js`，scratchpad `osm/osrm.py` 是抓 OSRM 的腳本）。
 
 ## 2026-12-08 四趟回憶問答的補充（公開可用的部分）
 - 「去日本四次以來最開心」是去完九州（2026/2）之後回頭看的感想；四趟＝2023/2 大阪、2023/10 關西、2025/2 這趟、2026/2 九州。最開心的原因除了第一次看雪，還有一路交通照事前縝密的安排通行無阻（但凡一班車出問題就可能要臨時找旅館）。
