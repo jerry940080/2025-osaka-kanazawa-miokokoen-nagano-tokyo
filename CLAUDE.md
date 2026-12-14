@@ -423,6 +423,14 @@
 - **踩雷**：書本版已經有 `.tw`、`.tframe`、`.gpan`、`.gsm` 的樣式，新舞台改用 `xtw`、`xtframe`、`xgpan`、`xgsm`；電車車廂的 padding 不能用百分比（會以整列火車的寬度算，車窗變 0）。書本互動頁的操作說明另外加過濾「拉動、進度條、往右拉」，meta 的「拉頁／立體頁／卡帶頁」拿掉。
 - 驗證 scratchpad `r10/sx.js`（每個舞台 p=0.05／0.35／0.6／0.9 截圖，電腦、手機；`sx/sx-d.jpg`、`sx-m.jpg`）、`audit.js`（整本零錯誤、沒有溢出）、`st/t3.js`、`net.js`（開頁仍約 1 MB）；`?privmock=1` 登入後再見雪國的影片時間跟著捲動（1.1 → 6.0 → 11.3 秒）。`sw.js` `hkr-v51`。
 
+### 地圖改用 OpenStreetMap／OSRM 的預覽（2026-12-14，還沒套進回憶錄）
+使用者想看地圖改用 Overpass／OSRM、底圖換成 OpenStreetMap 的樣子。**只做了預覽，回憶錄本身沒換。**
+- `osm-preview.html`＋`osm-preview-data.js`（沒有從回憶錄連過去，`noindex`）：每天一張 Leaflet 1.9.4（unpkg）地圖，底圖 `tile.openstreetmap.org`（右下角有 © OpenStreetMap contributors），可以拖拉、縮放；「手帳色調／原色」切換（手帳色調＝圖塊加 sepia 濾鏡）；點站的圓點跳出那一站的縮圖。
+- 路線：巴士、計程車、接送、步行共 22 段用 OSRM（`routing.openstreetmap.de` 的 routed-car／routed-foot）算好存進 `osm-preview-data.js`，讀者打開時不會連 OSRM；**鐵路用經過的車站連線（示意）**——`overpass-api.de` 這天一直在連線時被切斷（`ws_closed_mid_exchange`），抓不到軌道。
+- 網路：這個工作階段改用使用者的「trip-sites」環境（允許 overpass-api.de、routing.openstreetmap.de），並加了 `tile.openstreetmap.org`。Playwright 要讀圖塊得用 `proxy:{server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'}`（代理的埠號每次不同）。
+- 另有一個 Artifact 樣張（直線 vs OSRM 的前後對照）：https://claude.ai/artifact/TzqQWXt36YaMCSjGYjzWQ3。腳本在 scratchpad `osm/`（`osrm.py` 抓路線、`lp.js` 截圖）。
+- 要正式換時要注意：OSM 官方圖塊伺服器只適合少量使用、一定要標出處；手繪地圖的郵戳、照片貼紙、放大圈等手帳元素要另外疊在 Leaflet 上。
+
 ## 2026-12-08 四趟回憶問答的補充（公開可用的部分）
 - 「去日本四次以來最開心」是去完九州（2026/2）之後回頭看的感想；四趟＝2023/2 大阪、2023/10 關西、2025/2 這趟、2026/2 九州。最開心的原因除了第一次看雪，還有一路交通照事前縝密的安排通行無阻（但凡一班車出問題就可能要臨時找旅館）。
 - 朋友之後「基本不敢滑雪了」。家庭餐廳、夜間雪場、taco 的名字還是想不起來。

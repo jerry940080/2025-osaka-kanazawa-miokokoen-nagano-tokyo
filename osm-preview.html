@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>地圖改用 OpenStreetMap 預覽</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 2026-12-14 預覽頁（不在回憶錄裡、沒有連結過去）：每天一張 OpenStreetMap 街道圖＋OSRM 路線，看換底圖之後的樣子 */
+:root{--bg:#f6f1e7;--ink:#2f2a25;--sub:#6d655c;--rule:#ddd3c3;--walk:#2f7d5b;--car:#d9772b;--rail:#3a6fb0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{max-width:1200px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+h1{font:900 clamp(28px,4vw,40px)/1.15 "Noto Serif TC",serif;margin:0 0 6px}
+.lead{color:var(--sub);margin:0;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:14px;font-size:14px;color:var(--sub)}
+.bar i{display:inline-block;width:28px;height:0;vertical-align:4px;margin-right:6px}
+.tone{display:inline-flex;border:1px solid var(--rule);border-radius:99px;overflow:hidden;margin-left:auto}
+.tone button{border:0;background:transparent;padding:6px 14px;font:500 14px "Noto Sans TC",sans-serif;color:var(--ink);cursor:pointer}
+.tone button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.day{margin-top:28px}
+.day h2{font:700 22px "Noto Serif TC",serif;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.day h2 span{font:500 14px "Noto Sans TC",sans-serif;color:var(--sub)}
+.map{height:min(70svh,560px);border-radius:10px;border:1px solid var(--rule);overflow:hidden}
+.stat{font-size:13px;color:var(--sub);margin-top:6px}
+body.hand .leaflet-tile-pane{filter:sepia(.42) saturate(.6) contrast(.94) brightness(1.04)}
+.lbl{background:rgba(255,253,248,.92);border:0;box-shadow:0 1px 3px rgba(0,0,0,.25);font:700 12px "Noto Sans TC",sans-serif;color:var(--ink);padding:1px 6px}
+.lbl::before{display:none}
+.pop img{display:block;width:200px;height:auto;border-radius:4px;margin-top:4px}
+.pop b{font-size:14px}.pop small{display:block;color:var(--sub)}
+.note{margin-top:30px;font-size:14px;color:var(--sub)}
+</style></head><body class="hand">
+<div class="band">
+<h1>地圖改用 OpenStreetMap 預覽</h1>
+<p class="lead">每天結尾那張地圖換成 OpenStreetMap 的街道圖：可以拖拉、縮放，放大到看得到街名。路線是 OSRM 算的實際道路與步行路線，鐵路暫用經過的車站連線（示意）。點圓點看那一站的照片。</p>
+<div class="bar"><span><i style="border-top:3px dotted var(--walk)"></i>步行</span><span><i style="border-top:3px solid var(--car)"></i>巴士・計程車・接送</span><span><i style="border-top:3px dashed var(--rail)"></i>鐵路（示意）</span>
+ <span class="tone" role="group" aria-label="底圖色調"><button type="button" data-t="hand" aria-pressed="true">手帳色調</button><button type="button" data-t="raw" aria-pressed="false">原色</button></span></div>
+<div id="days"></div>
+<p class="note">底圖 © OpenStreetMap contributors；路線 © OSRM（routing.openstreetmap.de）。這頁是預覽，回憶錄本身還沒換。</p>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="osm-preview-data.js"></script>
+<script>
+{
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const host=document.getElementById('days');
+Object.keys(OD.legs).forEach(d=>{const legs=OD.legs[d],pts=OD.pts[d],acc=(OD.col[OD.ch[d]]||[])[2]||'#a0522d';
+ const km={foot:0,car:0};legs.forEach(g=>{if(g.km&&km[g.m]!=null)km[g.m]+=g.km;});
+ host.insertAdjacentHTML('beforeend',`<section class="day"><h2>Day ${d}<span>${esc(pts.map(a=>a[0]).filter((n,i,A)=>n!==A[i-1]).join(' → '))}</span></h2><div class="map" id="m${d}"></div>
+  <div class="stat">步行約 ${km.foot.toFixed(1)} 公里・道路約 ${km.car.toFixed(1)} 公里（OSRM）</div></section>`);
+ const map=L.map('m'+d,{scrollWheelZoom:false,zoomSnap:.25});
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+ const bounds=L.latLngBounds([]);
+ legs.forEach(g=>{if(g.m==='none'||g.m==='air')return;const ll=g.l.map(([x,y])=>[y,x]);ll.forEach(p=>bounds.extend(p));
+  const st=g.m==='foot'?{color:'#2f7d5b',weight:4,dashArray:'1 7',lineCap:'round'}:g.m==='car'?{color:'#d9772b',weight:5,opacity:.9}:{color:'#3a6fb0',weight:4,dashArray:'10 7'};
+  L.polyline(ll,st).addTo(map).bindTooltip(`${esc(g.f)} → ${esc(g.t)}${g.km?'・'+g.km+' 公里':''}`,{sticky:true});});
+ const seen=new Set();pts.forEach(a=>{if(seen.has(a[0]))return;seen.add(a[0]);bounds.extend([a[2],a[3]]);
+  const m=L.circleMarker([a[2],a[3]],{radius:7,color:'#fff',weight:2,fillColor:acc,fillOpacity:1}).addTo(map);
+  m.bindTooltip(esc(a[0]),{permanent:true,direction:'right',offset:[8,0],className:'lbl'});
+  m.bindPopup(`<div class="pop"><b>${esc(a[0])}</b><small>${esc(a[1])}${a[5]?'・'+esc(a[5]):''}</small>${a[4]?`<img src="thumb/IMG_${esc(a[4])}.webp" alt="">`:''}</div>`);});
+ map.fitBounds(bounds,{padding:[30,30]});});
+document.querySelector('.tone').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.body.classList.toggle('hand',b.dataset.t==='hand');document.querySelectorAll('.tone button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+}
+</script></body></html>
