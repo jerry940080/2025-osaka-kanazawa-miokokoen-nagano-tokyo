@@ -2683,6 +2683,35 @@ html.story #stage,html.story #nb,html.story #nbpnl,html.story #bmp,html.story .b
 .tkb small{display:block;font:12px var(--mono);color:var(--ssub)}
 .tkb .ln{grid-column:1/-1;font:500 14px var(--sans);color:var(--ssub);border-top:1px dashed var(--srule);padding-top:8px}
 .qm{position:relative;display:flex;justify-content:center;border-radius:8px;overflow:hidden}
+/* 每天開頭的地圖（C 區域泡泡） */
+.dmw{padding:28px max(4vw,16px) 8px;max-width:1280px;margin:0 auto}
+.dmh{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin-bottom:10px}
+.dmh b{font:700 22px var(--serif)}.dmh span{font:500 14px var(--sans);color:var(--ssub)}
+.dmw .qm{border-radius:10px;border:1px solid var(--srule)}
+.oleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font:500 13px var(--sans);color:var(--ssub)}
+.oleg i{display:inline-flex;width:18px;height:18px;border-radius:50%;color:#fff;font:700 11px/18px var(--sans);justify-content:center;margin-right:5px;font-style:normal}
+.oleg .ln i{width:24px;height:0;border-radius:0;margin:0 5px 0 10px;vertical-align:4px}.oleg .ln .w{border-top:3px dotted #2f7d5b}.oleg .ln .c{border-top:3px solid #d9772b}.oleg .ln .r{border-top:3px dashed #3a6fb0}
+.osi2{background:none;border:0}
+.opin{position:relative;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+.opin span{position:absolute;inset:0;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;color:#fff;font:700 12px var(--sans)}
+.olab{position:absolute;left:30px;top:2px;white-space:nowrap;font:700 12px var(--sans);color:#2f2a25;background:rgba(255,253,248,.92);padding:0 6px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.2);pointer-events:none}
+.ostk{position:relative;width:52px;height:52px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35),0 0 0 2px var(--c);cursor:pointer;background:#ccc}
+.ostk img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.ostk b{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font:700 11px/20px var(--sans);text-align:center;border:2px solid #fff}
+.ostk .olab{left:56px;top:15px}
+.obub{display:flex;flex-direction:column;align-items:center;justify-content:center;width:var(--s);height:var(--s);border-radius:50%;background:rgba(37,40,48,.86);color:#fff;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;font:700 14px var(--sans);text-align:center;line-height:1.15}
+.obub small{font:500 11px var(--sans);opacity:.85}
+.oar{position:absolute;left:10px;right:10px;top:10px;z-index:500;display:flex;gap:6px;overflow-x:auto;padding-left:44px;scrollbar-width:none}
+.oar button{flex:0 0 auto;border:0;border-radius:99px;background:rgba(255,253,248,.95);color:#2f2a25;font:700 13px var(--sans);padding:6px 12px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.oar button.on{background:#2f2a25;color:#fff}
+.dmw .leaflet-control-zoom{margin-top:52px!important}
+.osh{position:absolute;left:10px;right:10px;bottom:22px;z-index:600;background:#fff;color:#2f2a25;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;padding:10px;align-items:center;max-width:560px}
+.osh[hidden]{display:none}
+.osh img,.osh .oph{width:110px;height:78px;border-radius:8px;object-fit:cover;background:var(--c);display:flex;align-items:center;justify-content:center;color:#fff;font:700 26px var(--serif)}
+.osh b{display:block;font:700 16px var(--serif)}.osh small{color:#6d655c;font:500 12px var(--sans)}
+.osh .ogo{margin-top:4px;border:0;background:#2f2a25;color:#fff;border-radius:99px;padding:4px 12px;font:500 13px var(--sans);cursor:pointer}
+.osh .ox{border:0;background:transparent;font-size:18px;color:#6d655c;cursor:pointer;align-self:start}
+@media(max-width:860px){.dmw{padding:20px 0 6px}.dmh,.oleg{padding:0 16px}.dmw .qm{border-radius:0;border-left:0;border-right:0;margin:0}.osh{grid-template-columns:84px minmax(0,1fr) auto}.osh img,.osh .oph{width:84px;height:64px}}
 /* Leaflet 的圖層 z-index 到 1000，關在自己的範圍裡，才不會蓋到燈箱、手機上方那條、目錄 */
 .qm{isolation:isolate;z-index:0}
 .osmw{position:absolute;inset:0}.osmm{position:absolute;inset:0;background:#e9e3d6}
@@ -3023,7 +3052,7 @@ addEventListener('scroll',()=>{if(!SXR)SXR=requestAnimationFrame(()=>{SXR=0;sxTi
 addEventListener('resize',()=>{SXL.forEach(o=>o.p=-1);sxTick();});
 
 function secHTML(s){const L=s.L||[];STL[s.k]=L.map(it=>[it[0],it[1],it[2],it[3]]);if(SX[s.k])return sxHTML(s);
-  if(s.kind==='q'){const [d,date,q]=s.qa;return `<section class="ss qs" id="s-${s.k}" data-k="${s.k}"><div class="qm" data-d="${d}"></div><div class="qcard"><small>Day ${d}・${esc(date||DD[d])}・這一天的一句話</small>${esc(q||'')}</div></section>`;}
+  if(s.kind==='q'){const [d,date,q]=s.qa;return `<section class="ss qs" id="s-${s.k}" data-k="${s.k}"><div class="qcard"><small>Day ${d}・${esc(date||DD[d])}・這一天的一句話</small>${esc(q||'')}</div></section>`;}
   let top='';
   if(s.kind==='tk'){const t=s.I.tk;top=`<div class="tkb"><div><small>${esc(t.ar||'')}</small><b>${esc(t.a||'')}</b></div><i>→</i><div class="r"><small>${esc(t.br||'')}</small><b>${esc(t.b||'')}</b></div><div class="ln">${esc(t.date||'')}　${esc(t.line||'')}</div></div>`;}
   if(s.kind==='route')top=`<div class="rmapw">${s.I.route}</div>`;
@@ -3064,7 +3093,7 @@ function build(){const root=document.getElementById('story');STL={};SECS=collect
   let h=`<div class="sbar"><b id="sbd">序</b><span id="sbt"></span><button type="button" id="sbm">目錄</button></div>
    <header class="sv0" style="background-image:url(img/IMG_${COVER}.webp)"><div><small>2025 · WINTER · 9 DAYS</small><h1>北陸・信州・東京　九日</h1><p>第一次看見雪的那個冬天・2025.02.22 — 03.02・兩個人</p>
    <nav class="go">${Object.keys(DD).map(d=>`<a href="#d${d}">Day ${d} ${DPL[d]}</a>`).join('')}</nav></div></header>`;
-  groups.forEach(G=>{if(G.dayp){h+=dayPage(G.dayp,G.s);return;}if(G.band)h+=band(G.band);if(!G.S.length)return;h+=`<div class="cg" data-c="${G.c}"><div class="cm">${G.S.map(secHTML).join('')}</div><aside class="ca"></aside></div>`;});
+  groups.forEach(G=>{if(G.dayp){h+=dayPage(G.dayp,G.s);if(DAYEND[G.dayp])h+=`<div class="dmw ss" data-k="${G.s.k}" id="dm-${G.dayp}" style="--c0:${pal(G.s.c)[2]}"><div class="dmh"><b>Day ${G.dayp} 去了哪裡</b><span>點區域泡泡放大，看那一區的景點、住宿與吃飯的店</span></div><div class="qm" data-d="${G.dayp}"></div><div class="oleg"></div></div>`;return;}if(G.band)h+=band(G.band);if(!G.S.length)return;h+=`<div class="cg" data-c="${G.c}"><div class="cm">${G.S.map(secHTML).join('')}</div><aside class="ca"></aside></div>`;});
   h+=`<footer class="sfoot">北陸・信州・東京　九日<br><a href="?book=1">翻成書本版</a>·<a href="plan.html">出發前的行程懶人包</a></footer>`;
   root.innerHTML=h;wire();}
 function panel(s){const C=CHOF(s.c),day=s.day,ds=SECS.filter(x=>x.day===day&&day&&x.kind!=='op'),i=ds.indexOf(s);
@@ -3114,30 +3143,41 @@ let LT=0;addEventListener('resize',()=>{clearTimeout(LT);LT=setTimeout(layAll,12
    路線在 osm-routes.js（OSRM 事先算好，鐵路是車站連線示意）。讀不到 Leaflet 就退回原本的手繪地圖 drawQOld。只用在長卷版。 ===== */
 let OSMP=null;function osmLoad(){if(OSMP)return OSMP;OSMP=new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.appendChild(c);
   const a=document.createElement('script');a.src='vendor/leaflet/leaflet.js';a.onerror=rej;
-  a.onload=()=>{const b=document.createElement('script');b.src='osm-routes.js';b.onload=()=>res();b.onerror=rej;document.head.appendChild(b);};document.head.appendChild(a);});return OSMP;}
-function drawQ(q){if(q._osm)return;const s=SECS.find(x=>x.k===q.parentElement.dataset.k);if(!s)return;q._osm=1;const [d,date]=s.qa;const D=DAYEND[d]||{};
-  q.innerHTML=`<div class="osmw"><div class="osmm"></div><div class="osmpm"><b>${esc(String(date||DD[d]).replace(/（.*/,''))}</b><span>${esc(D.st||'')}</span><i>2025</i></div><div class="osmhint">${matchMedia('(pointer:coarse)').matches?'兩指縮放・點照片看大圖':'＋／－ 放大・拖拉移動・點照片看大圖'}</div></div>`;
-  osmLoad().then(()=>osmDraw(q,d,s)).catch(()=>{q._osm=0;q.innerHTML='';q._w=0;drawQOld(q);});}
-function osmDraw(q,d,s){const el=q.querySelector('.osmm');if(!el||typeof L==='undefined'||typeof OD==='undefined')throw 0;const acc=pal(s.c)[2];
-  const map=L.map(el,{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false,zoomSnap:.25,zoomControl:true});
+  a.onload=()=>{const b=document.createElement('script');b.src='osm-routes.js';b.onload=()=>{const c2=document.createElement('script');c2.src='osm-poi.js';c2.onload=()=>res();c2.onerror=rej;document.head.appendChild(c2);};b.onerror=rej;document.head.appendChild(b);};document.head.appendChild(a);});return OSMP;}
+/* 2026-12-15 改成每天開頭的地圖（使用者從 A／B／C 三版選 C「區域泡泡」，並要放在每天段落的開頭）：
+   一開始每個區域一顆泡泡（金澤 5 個地方）；點泡泡或上方區域按鈕放大到那一區，攤開那一區的景點、住宿、店家、車站（osm-poi.js 的 DAYPOI）；點地點從下方跳出卡片，有照片的可以看大圖。 */
+function drawQ(q){if(q._osm)return;const d=+q.dataset.d;if(!d)return;q._osm=1;
+  q.innerHTML=`<div class="osmw"><div class="osmm"></div><div class="osmhint">${matchMedia('(pointer:coarse)').matches?'點泡泡放大・兩指縮放':'點泡泡或上方按鈕放大・＋／－ 縮放・可拖拉'}</div></div>`;
+  osmLoad().then(()=>osmDraw(q,d)).catch(()=>{const w=q.closest('.dmw');if(w)w.hidden=true;});}
+function osmDraw(q,d){const el=q.querySelector('.osmm');if(!el||typeof L==='undefined'||typeof OD==='undefined'||typeof DAYPOI==='undefined'||!DAYPOI[d])throw 0;
+  const P=[...new Map(DAYPOI[d].map(p=>[p[1],p])).values()];
+  const map=L.map(el,{scrollWheelZoom:false,dragging:!L.Browser.mobile,tap:false,zoomSnap:.25});
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-  const B=L.latLngBounds([]);(OD.legs[d]||[]).forEach(g=>{if(g.m==='none'||g.m==='air')return;const ll=g.l.map(([x,y])=>[y,x]);ll.forEach(p=>B.extend(p));
-    const st=g.m==='foot'?{color:'#2f7d5b',weight:4,dashArray:'1 7',lineCap:'round'}:g.m==='car'?{color:'#d9772b',weight:5,opacity:.9}:{color:'#3a6fb0',weight:4,dashArray:'10 7'};
-    L.polyline(ll,st).addTo(map).bindTooltip(`${esc(g.f)} → ${esc(g.t)}${g.km?'・約 '+g.km+' 公里':''}`,{sticky:true});});
-  const seen=new Set(),mk=[];(D=>(D?D.a:[]))(DAYEND[d]).forEach(a=>{const key=a[0]+a[2];if(seen.has(key))return;seen.add(key);B.extend([a[2],a[3]]);
-    const has=a[4]&&PUBALL[a[4]];const html=has?`<div class="osp" style="--a:${acc}"><img src="thumb/IMG_${esc(a[4])}.webp" alt=""><b>${esc(a[0])}</b><small>${esc(a[1]||'')}</small></div>`:`<div class="osd" style="--a:${acc}"><i></i><b>${esc(a[0])}</b></div>`;
-    const m=L.marker([a[2],a[3]],{icon:L.divIcon({className:'osi',html,iconSize:has?[58,58]:[14,14],iconAnchor:has?[29,29]:[7,7]}),riseOnHover:true}).addTo(map);
-    if(has)m.on('click',()=>{const pg=a[5],Lg=(galOf(pg)||[]).map(x=>[x[0],x[1],x[2],x[3]]);let i=Lg.findIndex(x=>x[0]===a[4]);if(i<0){Lg.unshift([a[4],a[0],'i','h']);i=0;}document.querySelectorAll('#story video').forEach(v=>v.pause());lbOpen(titleOf(pg)||a[0],0,i,Lg);});
-    mk.push({m,has});});
-  map.fitBounds(B,{padding:[48,48]});
-  /* 貼紙太擠（市區好幾站疊在一起）就先縮成小點，放大後再出現 */
-  const decl=()=>{const shown=[];mk.forEach(o=>{const p=map.latLngToContainerPoint(o.m.getLatLng());const hit=shown.some(s=>Math.hypot(s.x-p.x,s.y-p.y)<(o.has?66:30));const e=o.m.getElement();if(e)e.classList.toggle('mini',hit);if(!hit)shown.push(p);});};
-  map.on('zoomend moveend',decl);decl();setTimeout(()=>map.invalidateSize(),200);
-  /* 市區那幾站離起點很遠時，加一顆「放大市區」：以有照片的站的中位數為中心、15 公里內的站 */
-  const P=(DAYEND[d]?DAYEND[d].a:[]).filter(a=>a[4]);if(P.length>=2){const md=(k)=>P.map(a=>a[k]).sort((x,y)=>x-y)[P.length>>1],c=L.latLng(md(2),md(3));
-    const C=L.latLngBounds((DAYEND[d].a).filter(a=>c.distanceTo([a[2],a[3]])<15000).map(a=>[a[2],a[3]]));
-    if(C.isValid()&&map.getBoundsZoom(C)>map.getZoom()+1.5){let near=false;const bt=document.createElement('button');bt.type='button';bt.className='osmz';bt.textContent='放大市區';
-      bt.onclick=()=>{near=!near;if(near)map.flyToBounds(C,{padding:[60,60],maxZoom:15});else map.flyToBounds(B,{padding:[48,48]});bt.textContent=near?'看整天':'放大市區';};q.querySelector('.osmw').appendChild(bt);}}}
+  const B=L.latLngBounds(P.map(p=>[p[3],p[4]]));
+  (OD.legs[d]||[]).forEach(g=>{if(g.m==='none'||g.m==='air')return;const ll=g.l.map(([x,y])=>[y,x]);ll.forEach(x=>B.extend(x));
+    L.polyline(ll,g.m==='foot'?{color:'#2f7d5b',weight:4,dashArray:'1 7',lineCap:'round'}:g.m==='car'?{color:'#d9772b',weight:5,opacity:.85}:{color:'#3a6fb0',weight:4,dashArray:'10 7',opacity:.8}).addTo(map)
+     .bindTooltip(`${esc(g.f)} → ${esc(g.t)}${g.km?'・約 '+g.km+' 公里':''}`,{sticky:true});});
+  const areas=[...new Set(P.map(p=>p[7]))],layer=L.layerGroup().addTo(map),bl=L.layerGroup().addTo(map),w=q.querySelector('.osmw');
+  const bar=document.createElement('div');bar.className='oar';bar.innerHTML=`<button type="button" data-a="" class="on">全天</button>`+areas.map(a=>`<button type="button" data-a="${esc(a)}">${esc(a)} ${P.filter(p=>p[7]===a).length}</button>`).join('');w.appendChild(bar);
+  const sh=document.createElement('div');sh.className='osh';sh.hidden=true;w.appendChild(sh);
+  const ic=p=>{const c=PCAT[p[0]];const lbl=`<span class="olab">${esc(p[1])}</span>`;
+    return p[5]&&PUBALL[p[5]]?L.divIcon({className:'osi2',html:`<div class="ostk" style="--c:${c[2]}"><img src="thumb/IMG_${esc(p[5])}.webp" alt=""><b>${c[0]}</b>${lbl}</div>`,iconSize:[52,52],iconAnchor:[26,26]})
+      :L.divIcon({className:'osi2',html:`<div class="opin" style="--c:${c[2]}"><span>${c[0]}</span></div>${lbl}`,iconSize:[26,26],iconAnchor:[13,26]});};
+  const card=p=>{const c=PCAT[p[0]],ph=p[5]&&PUBALL[p[5]];sh.style.setProperty('--c',c[2]);
+    sh.innerHTML=`${ph?`<img src="thumb/IMG_${esc(p[5])}.webp" alt="">`:`<div class="oph">${c[0]}</div>`}<div><small>${c[1]}・${esc(p[2]||'')}${p[8]?'・位置約略':''}</small><b>${esc(p[1])}</b>${ph?'<button type="button" class="ogo">看照片</button>':''}</div><button type="button" class="ox" aria-label="關閉">✕</button>`;sh.hidden=false;
+    sh.querySelector('.ox').onclick=()=>sh.hidden=true;const g=sh.querySelector('.ogo');
+    if(g)g.onclick=()=>{const pg=p[6],Lg=(galOf(pg)||[]).map(x=>[x[0],x[1],x[2],x[3]]);let i=Lg.findIndex(x=>x[0]===p[5]);if(i<0){Lg.unshift([p[5],p[1],'i','h']);i=0;}document.querySelectorAll('#story video').forEach(v=>v.pause());lbOpen(titleOf(pg)||p[1],0,i,Lg);};};
+  const show=a=>{layer.clearLayers();bl.clearLayers();sh.hidden=true;bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a===a));
+    if(!a){if(areas.length===1){show(areas[0]);return;}
+      areas.forEach(ar=>{const ps=P.filter(p=>p[7]===ar),c=L.latLngBounds(ps.map(p=>[p[3],p[4]])).getCenter(),z=Math.min(78,46+ps.length*7);
+        L.marker(c,{icon:L.divIcon({className:'osi2',html:`<div class="obub" style="--s:${z}px">${esc(ar)}<small>${ps.length} 個地方</small></div>`,iconSize:[z,z],iconAnchor:[z/2,z/2]})}).addTo(bl).on('click',()=>show(ar));});
+      map.flyToBounds(B,{padding:[50,50],duration:.8});return;}
+    const ps=P.filter(p=>p[7]===a);ps.forEach(p=>L.marker([p[3],p[4]],{icon:ic(p),riseOnHover:true}).addTo(layer).on('click',()=>{card(p);map.panTo([p[3],p[4]]);}));
+    map.flyToBounds(L.latLngBounds(ps.map(p=>[p[3],p[4]])).pad(ps.length>1?.35:0),{maxZoom:16,padding:[70,70],duration:.8});};
+  bar.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.a);};
+  map.fitBounds(B,{padding:[50,50]});show('');
+  const lg=q.parentElement.querySelector('.oleg');if(lg)lg.innerHTML=Object.entries(PCAT).filter(([k])=>P.some(p=>p[0]===k)).map(([k,[g,n,c]])=>`<span><i style="background:${c}">${g}</i>${n} ${P.filter(p=>p[0]===k).length}</span>`).join('')+'<span class="ln"><i class="w"></i>步行<i class="c"></i>巴士・車<i class="r"></i>鐵路（示意）</span>';
+  setTimeout(()=>map.invalidateSize(),200);}
 function drawQOld(q){const w=Math.min(q.parentElement.clientWidth-(innerWidth<=860?32:0),620);if(!(w>120)||q._w===w)return;q._w=w;const s=SECS.find(x=>x.k===q.parentElement.dataset.k);if(!s)return;const [d,date,qt]=s.qa;
   const hh=Math.round(w*1.28);try{q.innerHTML=`<div class="qin" style="position:relative;width:${w}px;height:${hh}px">${deDraw(d,w,hh,false,qt,date,s.c,{noNote:1})}</div>`;q.style.height=hh+'px';}catch(e){q.innerHTML='';}}
 document.addEventListener('load',e=>{const im=e.target;if(im.tagName!=='IMG'||!im.closest('#story .it'))return;if(!im.naturalWidth)return;const it=im.parentElement,a=(im.naturalWidth/im.naturalHeight).toFixed(3);if(Math.abs(a-(+it.dataset.a))>.04){it.dataset.a=a;const jr=it.closest('.jr');clearTimeout(jr._t);jr._t=setTimeout(()=>layJr(jr),60);}},true);
