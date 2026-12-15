@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>每天結尾地圖：三個版本</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 2026-12-15 預覽頁：每天結尾的地圖三種互動（A 放大＋小卡／B 地圖＋清單／C 區域泡泡），使用者挑一個再放進回憶錄 */
+:root{--bg:#f8fafc;--ink:#253749;--sub:#5f7184;--rule:#dbe3ec;--acc:#5b88b8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{max-width:1240px;margin:0 auto;padding:22px max(4vw,14px) 50px}
+h1{font:900 clamp(26px,3.6vw,38px)/1.15 "Noto Serif TC",serif;margin:0 0 6px}
+.lead{color:var(--sub);margin:0 0 12px;max-width:72ch}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:99px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:7px 14px;font:500 14px "Noto Sans TC",sans-serif;color:var(--ink);cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.days button{padding:7px 10px}
+.vdesc{font-size:14px;color:var(--sub);margin:0 0 10px;min-height:2.6em}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.wrap.B{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.mapbox{position:relative;height:min(72svh,620px);border-radius:10px;overflow:hidden;border:1px solid var(--rule);isolation:isolate}
+#map{position:absolute;inset:0;background:#e9e3d6}
+#map .leaflet-tile-pane{filter:sepia(.42) saturate(.6) contrast(.94) brightness(1.04)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-flex;width:18px;height:18px;border-radius:50%;color:#fff;font:700 11px/18px "Noto Sans TC";justify-content:center;margin-right:5px;font-style:normal}
+/* 圖釘 */
+.pi{background:none;border:0}
+.pin{position:relative;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+.pin span{position:absolute;inset:0;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;color:#fff;font:700 12px "Noto Sans TC",sans-serif}
+.pin.on{transform:rotate(-45deg) scale(1.3)}
+.pl{position:absolute;left:30px;top:2px;white-space:nowrap;font:700 12px "Noto Sans TC",sans-serif;background:rgba(255,253,248,.92);padding:0 6px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.2);pointer-events:none}
+.stk{position:relative;width:54px;height:54px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35),0 0 0 2px var(--c);cursor:pointer;background:#ccc}
+.stk img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.stk b{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font:700 11px/20px "Noto Sans TC";text-align:center;border:2px solid #fff}
+.stk .pl{left:58px;top:16px}
+/* A 小卡 */
+.leaflet-popup-content{margin:10px 12px;font:14px/1.5 "Noto Sans TC",sans-serif}
+.card img{display:block;width:220px;height:150px;object-fit:cover;border-radius:6px;margin:6px 0}
+.card .tag{display:inline-block;color:#fff;border-radius:99px;padding:0 8px;font-size:12px;margin-right:6px}
+.card b{font-size:16px}.card small{color:var(--sub)}
+.card button{border:0;background:var(--ink);color:#fff;border-radius:99px;padding:5px 14px;font:500 13px "Noto Sans TC";cursor:pointer}
+.back{position:absolute;left:56px;top:12px;z-index:500;border:0;border-radius:99px;background:var(--ink);color:#fff;font:700 13px "Noto Sans TC";padding:6px 14px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+/* B 清單 */
+.list{max-height:min(72svh,620px);overflow:auto;border:1px solid var(--rule);border-radius:10px;background:#fff}
+.list h3{position:sticky;top:0;margin:0;padding:8px 12px;background:#f3f6f9;font:700 14px "Noto Sans TC";border-bottom:1px solid var(--rule);display:flex;gap:6px;align-items:center}
+.li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:8px 12px;border-bottom:1px solid var(--rule);cursor:pointer;align-items:center}
+.li:hover,.li.on{background:#eef4fb}
+.li .th{width:56px;height:56px;border-radius:8px;background:var(--c);display:flex;align-items:center;justify-content:center;color:#fff;font:700 20px "Noto Serif TC";overflow:hidden}
+.li .th img{width:100%;height:100%;object-fit:cover}
+.li b{display:block;font-size:15px}.li small{color:var(--sub);font-size:12px}
+/* C 區域 */
+.bub{display:flex;flex-direction:column;align-items:center;justify-content:center;width:var(--s);height:var(--s);border-radius:50%;background:rgba(37,55,73,.88);color:#fff;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;font:700 14px "Noto Sans TC";text-align:center;line-height:1.15}
+.bub small{font:500 11px "Noto Sans TC";opacity:.85}
+.areas{position:absolute;left:10px;right:10px;top:10px;z-index:500;display:flex;gap:6px;overflow-x:auto;padding-left:44px;scrollbar-width:none}
+.areas button{flex:0 0 auto;border:0;border-radius:99px;background:rgba(255,253,248,.95);color:var(--ink);font:700 13px "Noto Sans TC";padding:6px 12px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.areas button.on{background:var(--ink);color:#fff}
+.sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:600;background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;padding:10px;align-items:center}
+.sheet[hidden]{display:none}
+.sheet img,.sheet .ph{width:120px;height:84px;border-radius:8px;object-fit:cover;background:var(--c);display:flex;align-items:center;justify-content:center;color:#fff;font:700 28px "Noto Serif TC"}
+.sheet b{font-size:16px;display:block}.sheet small{color:var(--sub)}
+.sheet .x{border:0;background:transparent;font-size:20px;color:var(--sub);cursor:pointer;align-self:start}
+.leaflet-control-zoom{margin-top:52px!important}
+#lb{position:fixed;inset:0;z-index:2000;background:rgba(10,10,12,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#fff;padding:20px}
+#lb[hidden]{display:none}#lb img{max-width:100%;max-height:80svh;border-radius:6px}#lb button{border:0;border-radius:99px;padding:6px 18px;font:500 14px "Noto Sans TC";cursor:pointer}
+@media(max-width:760px){.wrap.B{grid-template-columns:minmax(0,1fr)}.list{max-height:none}.mapbox{height:62svh}.sheet{grid-template-columns:90px minmax(0,1fr) auto}.sheet img,.sheet .ph{width:90px;height:70px}}
+</style></head><body>
+<div class="band">
+<h1>每天結尾地圖：三個版本</h1>
+<p class="lead">三個版本用同一份地點（景點、住宿、吃飯、購物、車站）與同樣的路線，差在「點了之後怎麼放大、地點怎麼列出來」。上面選版本、選哪一天，直接在地圖上點點看。</p>
+<div class="ctl"><span class="seg" id="ver"><button data-v="A" aria-pressed="true">A 放大＋小卡</button><button data-v="B" aria-pressed="false">B 地圖＋清單</button><button data-v="C" aria-pressed="false">C 區域泡泡</button></span>
+<span class="seg days" id="days"></span></div>
+<p class="vdesc" id="vdesc"></p>
+<div class="wrap" id="wrap"><div class="mapbox"><div id="map"></div></div></div>
+<div class="legend" id="legend"></div>
+</div>
+<div id="lb" hidden><img alt=""><div id="lbc"></div><button type="button">關閉</button></div>
+<script src="vendor/leaflet/leaflet.js"></script><script src="osm-routes.js"></script><script src="osm-poi.js"></script>
+<script>
+{
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DESC={A:'點任何一個點：地圖飛過去放大到街道，跳出小卡（類別、時間、照片）；要看大圖再按「看照片」。左上「看整天」回到全程。',
+ B:'地圖旁邊（手機在下面）列出這天去過的每個地方，依類別分組、有照片縮圖。點清單或地圖上的點，地圖就飛過去放大，清單跟著亮起來。',
+ C:'一開始只看到幾個區域泡泡（例如「金澤 5」）。點泡泡或上方的區域按鈕，放大到那一區，才把那一區的景點、飯店、店家都攤開；點地點從下方跳出卡片。'};
+let V='A',D=2,map=null,base=null;
+const q=new URLSearchParams(location.search);if(/^[ABC]$/.test(q.get('v')||''))V=q.get('v');if(+q.get('d'))D=+q.get('d');
+document.querySelectorAll('#ver button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===V));
+document.getElementById('days').innerHTML=Object.keys(DAYPOI).map(d=>`<button data-d="${d}" aria-pressed="${+d===D}">D${d}</button>`).join('');
+document.getElementById('legend').innerHTML=Object.entries(PCAT).map(([k,[g,n,c]])=>`<span><i style="background:${c}">${g}</i>${n}</span>`).join('')+'<span>（位置約略的地點，小卡上會註明）</span>';
+const lb=document.getElementById('lb');lb.querySelector('button').onclick=()=>lb.hidden=true;
+const openPhoto=p=>{lb.querySelector('img').src=`img/IMG_${p[5]}.webp`;document.getElementById('lbc').textContent=p[1]+'・'+p[2];lb.hidden=false;};
+const icon=(p,i,lbl)=>{const [cat]=p,c=PCAT[cat];const html=p[5]?`<div class="stk" style="--c:${c[2]}"><img src="thumb/IMG_${p[5]}.webp" alt=""><b>${c[0]}</b>${lbl?`<span class="pl">${esc(p[1])}</span>`:''}</div>`
+  :`<div class="pin" style="--c:${c[2]}"><span>${V==='B'?i+1:c[0]}</span></div>${lbl?`<span class="pl">${esc(p[1])}</span>`:''}`;
+  return L.divIcon({className:'pi',html,iconSize:p[5]?[54,54]:[26,26],iconAnchor:p[5]?[27,27]:[13,26]});};
+const card=p=>{const c=PCAT[p[0]];return `<div class="card"><span class="tag" style="background:${c[2]}">${c[1]}</span><small>${esc(p[2])}${p[8]?'・位置約略':''}</small><br><b>${esc(p[1])}</b>${p[5]?`<img src="thumb/IMG_${p[5]}.webp" alt=""><button type="button" data-ph="1">看照片</button>`:''}</div>`;};
+function draw(){const host=document.getElementById('wrap');host.className='wrap '+V;document.getElementById('vdesc').textContent=DESC[V];
+ if(map){map.remove();map=null;}host.querySelectorAll('.list,.areas,.sheet,.back').forEach(e=>e.remove());
+ map=L.map('map',{scrollWheelZoom:false,zoomSnap:.25});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+ const P=[...new Map(DAYPOI[D].map(p=>[p[1],p])).values()];const B=L.latLngBounds(P.map(p=>[p[3],p[4]]));
+ (OD.legs[D]||[]).forEach(g=>{if(g.m==='none'||g.m==='air')return;const ll=g.l.map(([x,y])=>[y,x]);ll.forEach(x=>B.extend(x));
+  L.polyline(ll,g.m==='foot'?{color:'#2f7d5b',weight:4,dashArray:'1 7',lineCap:'round'}:g.m==='car'?{color:'#d9772b',weight:5,opacity:.85}:{color:'#3a6fb0',weight:4,dashArray:'10 7',opacity:.8}).addTo(map);});
+ map.fitBounds(B,{padding:[50,50]});base=B;const mb=document.querySelector('.mapbox');
+ const back=()=>{const b=document.createElement('button');b.className='back';b.textContent='看整天';b.onclick=()=>{map.closePopup();map.flyToBounds(B,{padding:[50,50]});b.remove();host.querySelectorAll('.li.on').forEach(x=>x.classList.remove('on'));};mb.querySelectorAll('.back').forEach(x=>x.remove());mb.appendChild(b);};
+ if(V==='A'){P.forEach(p=>{const m=L.marker([p[3],p[4]],{icon:icon(p,0,0)}).addTo(map);
+   m.on('click',()=>{map.flyTo([p[3],p[4]],Math.max(map.getZoom(),16.5),{duration:.9});map.once('moveend',()=>L.popup({offset:[0,p[5]?-24:-24],maxWidth:260}).setLatLng([p[3],p[4]]).setContent(card(p)).openOn(map));back();});});
+   map.getContainer().addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b){const n=e.target.closest('.card').querySelector('b').textContent;openPhoto(P.find(p=>p[1]===n));}});}
+ if(V==='B'){const ms=[];P.forEach((p,i)=>{const m=L.marker([p[3],p[4]],{icon:icon(p,i,1)}).addTo(map);ms.push(m);m.on('click',()=>sel(i));});
+   const cats=Object.keys(PCAT).filter(k=>P.some(p=>p[0]===k));
+   host.insertAdjacentHTML('beforeend',`<div class="list">${cats.map(k=>`<h3><i style="display:inline-flex;width:18px;height:18px;border-radius:50%;background:${PCAT[k][2]};color:#fff;font:700 11px/18px sans-serif;justify-content:center;font-style:normal">${PCAT[k][0]}</i>${PCAT[k][1]}</h3>`+P.map((p,i)=>p[0]!==k?'':`<div class="li" data-i="${i}" style="--c:${PCAT[k][2]}"><div class="th">${p[5]?`<img src="thumb/IMG_${p[5]}.webp" alt="">`:PCAT[k][0]}</div><div><b>${i+1}. ${esc(p[1])}</b><small>${esc(p[2])}・${esc(p[7])}${p[8]?'・位置約略':''}</small></div></div>`).join('')).join('')}</div>`);
+   const L2=host.querySelector('.list');L2.onclick=e=>{const it=e.target.closest('.li');if(it)sel(+it.dataset.i);};
+   function sel(i){const p=P[i];map.flyTo([p[3],p[4]],Math.max(map.getZoom(),16.5),{duration:.9});L2.querySelectorAll('.li').forEach(x=>x.classList.toggle('on',+x.dataset.i===i));const it=L2.querySelector(`.li[data-i="${i}"]`);it&&it.scrollIntoView({block:'nearest',behavior:'smooth'});back();
+     if(p[5]&&innerWidth>760){} }}
+ if(V==='C'){const areas=[...new Set(P.map(p=>p[7]))];const layer=L.layerGroup().addTo(map),bl=L.layerGroup().addTo(map);
+   const sheet=document.createElement('div');sheet.className='sheet';sheet.hidden=true;mb.appendChild(sheet);
+   const bar=document.createElement('div');bar.className='areas';bar.innerHTML=`<button data-a="" class="on">全天</button>`+areas.map(a=>`<button data-a="${esc(a)}">${esc(a)} ${P.filter(p=>p[7]===a).length}</button>`).join('');mb.appendChild(bar);
+   const show=a=>{layer.clearLayers();bl.clearLayers();sheet.hidden=true;bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a===a));
+     if(!a){areas.forEach(ar=>{const ps=P.filter(p=>p[7]===ar),c=L.latLngBounds(ps.map(p=>[p[3],p[4]])).getCenter(),s=Math.min(80,46+ps.length*7);
+        L.marker(c,{icon:L.divIcon({className:'pi',html:`<div class="bub" style="--s:${s}px">${esc(ar)}<small>${ps.length} 個地方</small></div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]})}).addTo(bl).on('click',()=>show(ar));});map.flyToBounds(B,{padding:[50,50]});return;}
+     const ps=P.filter(p=>p[7]===a);ps.forEach(p=>L.marker([p[3],p[4]],{icon:icon(p,0,1)}).addTo(layer).on('click',()=>{const c=PCAT[p[0]];sheet.style.setProperty('--c',c[2]);
+       sheet.innerHTML=`${p[5]?`<img src="thumb/IMG_${p[5]}.webp" alt="">`:`<div class="ph">${c[0]}</div>`}<div><small>${c[1]}・${esc(p[2])}${p[8]?'・位置約略':''}</small><b>${esc(p[1])}</b>${p[5]?'<button type="button" style="margin-top:4px;border:0;background:#253749;color:#fff;border-radius:99px;padding:4px 12px;font:500 13px sans-serif;cursor:pointer">看照片</button>':''}</div><button class="x" type="button" aria-label="關閉">✕</button>`;sheet.hidden=false;
+       sheet.querySelector('.x').onclick=()=>sheet.hidden=true;const b=sheet.querySelector('div button');if(b)b.onclick=()=>openPhoto(p);}));
+     const ab=L.latLngBounds(ps.map(p=>[p[3],p[4]]));map.flyToBounds(ab.pad(ps.length>1?.35:0),{maxZoom:16,padding:[60,60]});};
+   bar.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.a);};show('');}
+}
+document.getElementById('ver').onclick=e=>{const b=e.target.closest('button');if(!b)return;V=b.dataset.v;document.querySelectorAll('#ver button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();};
+document.getElementById('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;D=+b.dataset.d;document.querySelectorAll('#days button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();};
+draw();
+}
+</script></body></html>
