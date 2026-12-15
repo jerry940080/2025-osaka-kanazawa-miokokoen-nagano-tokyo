@@ -441,6 +441,7 @@
 - **讀不到 Leaflet 或路線檔時退回手繪地圖**（`drawQOld`＝原本的 `deDraw` 版本）。
 - `osm-preview.html` 留著當預覽頁（也改用 `vendor/leaflet`、`osm-routes.js`）。
 - 驗證 scratchpad `osm/q.js`（真的 OSM 圖塊：電腦、手機地圖、貼紙、縮成小點、點貼紙開燈箱 4 / 6、沒有溢出、零錯誤）、`r10/audit.js`（整本，沒有代理時自動退回手繪地圖，零錯誤）、`st/t3.js`、`net.js`（開頁仍約 1 MB）。`sw.js` `hkr-v52`。
+- **修（2026-12-15，使用者：「地圖點開之後的樣貌很奇怪」）**：Leaflet 的圖層與控制鈕 z-index 到 1000，點照片貼紙開燈箱（`#lb` z 50）時地圖浮在大圖上面、捲動時 ＋／－ 也會蓋過手機上方那條。`.qm{isolation:isolate;z-index:0}` 把地圖關在自己的層裡。驗證 scratchpad `osm2/i.js`（電腦、iPhone 13：點貼紙後畫面正中間是燈箱）。`sw.js` `hkr-v53`。
 - 要補的：Overpass 接上後用實際軌道換掉鐵路的示意線（重產 `osm-routes.js`，scratchpad `osm/osrm.py` 是抓 OSRM 的腳本）。
 
 ## 2026-12-08 四趟回憶問答的補充（公開可用的部分）

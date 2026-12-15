@@ -2683,6 +2683,8 @@ html.story #stage,html.story #nb,html.story #nbpnl,html.story #bmp,html.story .b
 .tkb small{display:block;font:12px var(--mono);color:var(--ssub)}
 .tkb .ln{grid-column:1/-1;font:500 14px var(--sans);color:var(--ssub);border-top:1px dashed var(--srule);padding-top:8px}
 .qm{position:relative;display:flex;justify-content:center;border-radius:8px;overflow:hidden}
+/* Leaflet 的圖層 z-index 到 1000，關在自己的範圍裡，才不會蓋到燈箱、手機上方那條、目錄 */
+.qm{isolation:isolate;z-index:0}
 .osmw{position:absolute;inset:0}.osmm{position:absolute;inset:0;background:#e9e3d6}
 .osmm .leaflet-tile-pane{filter:sepia(.42) saturate(.6) contrast(.94) brightness(1.04)}
 .osmm .leaflet-control-attribution{font:11px var(--sans)}
